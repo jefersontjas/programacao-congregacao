@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Programação mensal</title>
+<style>
+:root{--ink:#172033;--muted:#64748b;--line:#e2e8f0;--paper:#fff;--bg:#f3f6fb;--accent:#244b70;--soft:#eaf1f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#173650,#315f83);color:white;padding:28px 18px 24px}
+.wrap{max-width:1050px;margin:auto;padding:0 16px}
+h1{font-size:clamp(25px,5vw,36px);line-height:1.1;margin:0 0 8px}header p{margin:0;color:#e3edf5}
+main{padding:20px 0 40px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+select,input,button{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink)}
+button{cursor:pointer;background:var(--accent);color:white;border-color:var(--accent)}
+.month-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.month-nav button{background:white;color:var(--accent);border-color:#cbd5e1}
+.month-nav button.active{background:var(--accent);color:white}
+.month{display:none}.month.active{display:block}
+.quick-nav{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f3f6fb;padding:10px 0 12px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.quick-nav strong{font-size:13px;color:var(--muted);margin-right:3px}
+.quick-nav a{display:inline-block;text-decoration:none;background:white;color:var(--accent);border:1px solid #cbd5e1;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:650}
+.quick-nav a:active,.quick-nav a:focus{background:var(--accent);color:white}
+.section[id],.month .section[id]{scroll-margin-top:95px}
+
+.month-title{font-size:24px;margin:12px 0 14px}
+.section{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:17px;margin:0 0 16px;box-shadow:0 2px 8px #0f172a08}
+h3{font-size:18px;margin:0 0 12px;color:var(--accent)}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:650px}
+th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#475569;background:#f8fafc}
+td:first-child{font-weight:650;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.empty{color:var(--muted);font-style:italic;padding:12px 0}
+.pill{display:inline-block;background:var(--soft);color:var(--accent);border-radius:99px;padding:3px 9px;font-size:12px;font-weight:650}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:12px}
+
+.eventos{margin-top:20px;padding:15px;border:1px solid #ffffff45;border-radius:15px;background:#ffffff12}
+.eventos h2{font-size:18px;margin:0 0 12px;color:#fff}
+.eventos-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.evento{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:11px;background:#fff;color:var(--ink);min-width:0}
+.evento time{font-size:12px;font-weight:750;color:var(--accent)}
+.evento strong{font-size:14px;line-height:1.35}
+.evento span{font-size:12px;color:var(--muted)}
+@media(max-width:600px){.eventos-grid{grid-template-columns:1fr}.eventos{padding:12px}}
+@media print{.eventos{background:white;border:1px solid #cbd5e1}.eventos h2{color:#172033}.evento{border:1px solid #e2e8f0}}
+
+@media(max-width:600px){header{padding:23px 16px}.section{padding:13px}.toolbar>*{width:100%}}
+@media print{body{background:white}.toolbar,.month-nav,footer{display:none!important}.month{display:block!important;break-before:page}.month:first-of-type{break-before:auto}.section{box-shadow:none;break-inside:avoid}header{background:white;color:#172033;padding:10px 0}header p{color:#475569}}
+
+
+
+/* Destaque visual das partes de Vida e Ministério */
+.vm-tema{color:#145b9a;font-weight:750}
+.vm-participantes{color:#a34b12;font-weight:750}
+.vm-funcao{color:#a34b12;font-weight:700}
+.vm-legenda{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:13px}
+.vm-legenda span{display:inline-flex;align-items:center;gap:6px}
+.vm-legenda i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.vm-legenda .tema-dot{background:#145b9a}
+.vm-legenda .participante-dot{background:#a34b12}
+@media print{.vm-tema{color:#145b9a!important}.vm-participantes,.vm-funcao{color:#a34b12!important}}
+</style>
+</head>
+<body>
+
+<section id="admin-panel" aria-label="Administração" style="background:#eaf1f7;border-bottom:1px solid #cbd5e1;padding:12px 16px;font:14px system-ui,sans-serif">
+ <div style="max-width:1050px;margin:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <strong style="color:#244b70">Área do administrador</strong>
+  <input id="admin-email" type="email" autocomplete="username" placeholder="E-mail do administrador" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px">
+  <input id="admin-password" type="password" autocomplete="current-password" placeholder="Senha" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px">
+  <button id="admin-login" type="button">Entrar</button>
+  <button id="admin-edit" type="button" hidden>Editar programação</button>
+  <button id="admin-save" type="button" hidden>Salvar alterações</button>
+  <button id="admin-cancel" type="button" hidden>Cancelar edição</button>
+  <button id="admin-logout" type="button" hidden>Sair</button>
+  <div id="admin-invite-area" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex-basis:100%;padding-top:6px">
+   <label for="invite-email" style="font-weight:600;color:#244b70">Convidar administrador:</label>
+   <input id="invite-email" type="email" autocomplete="off" placeholder="E-mail da pessoa" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;min-width:220px">
+   <button id="admin-invite" type="button">Enviar convite</button>
+  </div>
+  <span id="admin-status" role="status" style="color:#334155;flex-basis:100%">Visualização pública. A edição é restrita aos administradores autorizados.</span>
+ </div>
+</section>
+<style>
+#admin-panel button{padding:9px 13px;border:0;border-radius:8px;background:#244b70;color:white;cursor:pointer}
+#admin-panel button[hidden]{display:none}
+#admin-panel button#admin-save,#admin-panel button#admin-edit{background:#245d43}
+#admin-panel button#admin-cancel,#admin-panel button#admin-logout{background:white;color:#172033;border:1px solid #94a3b8}
+#admin-invite-area[hidden]{display:none!important}
+#admin-invite-area input{max-width:100%}
+#program-content[contenteditable="true"]{outline:2px dashed #245d43;outline-offset:5px;cursor:text}
+@media print{#admin-panel{display:none!important}}
+</style>
+<div id="program-content">
+
+<header><div class="wrap">
+<h1>Programação mensal</h1>
+<p>Escalas das reuniões de quarta-feira e domingo, discursos públicos e programação separada.</p>
+<section aria-labelledby="eventos-titulo" class="eventos">
+<h2 id="eventos-titulo">📌 Lembretes de eventos especiais</h2>
+<div class="eventos-grid">
+<article class="evento"><time datetime="2026-11-29">29/11/2026 · Domingo</time><strong>Assembleia de Circuito com o Superintendente de Circuito</strong><span>Itamarandiba – MG</span></article>
+<article class="evento"><time datetime="2027-03-22">22/03/2027 · Segunda-feira</time><strong>Celebração</strong></article>
+<article class="evento"><time datetime="2027-04-18">18/04/2027 · Domingo</time><strong>Assembleia de Circuito com o representante de Betel</strong><span>Itamarandiba – MG</span></article>
+<article class="evento"><time datetime="2027-07-16">16 a 18/07/2027 · Sexta-feira a domingo</time><strong>Congresso “Jesus — O Caminho”</strong><span>Montes Claros – MG</span></article>
+</div>
+</section>
+</div></header>
+<main class="wrap">
+<div class="toolbar">
+<label for="monthSelect">Escolher mês 
+<select aria-label="Escolher mês" id="monthSelect">
+<option value="2026-11">Novembro de 2026</option>
+<option value="2026-12">Dezembro de 2026</option>
+<option value="2027-01">Janeiro de 2027</option>
+</select></label>
+<input aria-label="Pesquisar programação" id="search" placeholder="Pesquisar nome ou departamento..." type="search"/>
+<button onclick="window.print()">Imprimir programação</button>
+</div>
+<nav aria-label="Atalhos para programações" class="quick-nav">
+<strong>Ir direto para:</strong>
+<a href="#departamentos">Departamentos</a>
+<a href="#discursos">Discursos públicos</a>
+<a href="#dirigentes-campo">Dirigentes de campo</a>
+<a href="#partes-ensino">Partes de ensino</a>
+<a href="#testemunho-publico">Testemunho público</a>
+<a href="#leitores">Leitores</a>
+<a href="#limpeza">Limpeza</a>
+<a href="#saidas-campo">Saídas de campo</a>
+</nav>
+<div aria-label="Meses" class="month-nav">
+<button class="active" data-month="2026-11">Novembro 2026</button>
+<button data-month="2026-12">Dezembro 2026</button>
+<button data-month="2027-01">Janeiro 2027</button>
+</div>
+<section class="month active" id="2026-11">
+<h2 class="month-title">Novembro de 2026</h2>
+<div class="section" id="departamentos">
+<h3>Responsáveis pelos departamentos — reuniões de quarta e domingo</h3>
+<div class="table-wrap"><table><thead><tr><th>Data</th><th>Indicadores de entrada</th><th>Indicadores no salão</th><th>Volante 1</th><th>Volante 2</th><th>Som</th></tr></thead><tbody>
+<tr><td>Dom. 01/11</td><td>Divoney Ferreira</td><td>Adão</td><td>Júlio C.</td><td>Ilberson</td><td>Gabriel / Felipe</td></tr>
+<tr><td>Qua. 04/11</td><td>Júlio Cesar</td><td>Nilton</td><td>Ilberson</td><td>Santos A.</td><td>Gabriel / Rafael</td></tr>
+<tr><td>Dom. 08/11</td><td>Reginaldo</td><td>Ilberson</td><td>Jeferson</td><td>Mateus</td><td>Gabriel / Felipe</td></tr>
+<tr><td>Qua. 11/11</td><td>Antonio Evang.</td><td>Júlio Cesar</td><td>Santos A.</td><td>João</td><td>Gabriel / Rafael</td></tr>
+<tr><td>Dom. 15/11</td><td>Adão</td><td>Reginaldo</td><td>Mateus</td><td>Nilton</td><td>Gabriel / Felipe</td></tr>
+<tr><td>Qua. 18/11</td><td>Clair</td><td>Felipe</td><td>Divoney</td><td>João</td><td>Gabriel / Rafael</td></tr>
+<tr><td>Dom. 22/11</td><td>Antonio Evang.</td><td>Júlio Cesar</td><td>Santos A.</td><td>Geovane</td><td>Gabriel / Rafael</td></tr>
+<tr><td>Qua. 25/11</td><td>Adão</td><td>Reginaldo</td><td>Mateus</td><td>Nilton</td><td>Gabriel / Rafael</td></tr>
+<tr><td>Dom. 29/11</td><td>Júlio C.</td><td>Nilton</td><td>Ant. Neto</td><td>Mateus</td><td>Gabriel / Felipe</td></tr>
+</tbody></table></div>
+<p class="note">Transcrição da foto enviada. Abreviações foram mantidas quando o nome completo não estava claro.</p>
+</div>
+<div class="section" id="discursos">
+<h3>Discursos públicos</h3>
+<div class="table-wrap"><div aria-label="Legenda das cores" class="vm-legenda"><span><i class="tema-dot"></i>Tema do discurso</span><span><i class="participante-dot"></i>Participantes</span></div><table><thead><tr><th>Data</th><th>Orador</th><th>Nº</th><th>Tema</th><th>Presidente</th></tr></thead><tbody>
+<tr><td>01/11</td><td><span class="vm-participantes">Jeferson</span></td><td>79</td><td><span class="vm-tema">Você vai escolher ser amigo de Deus?</span></td><td><span class="vm-participantes">Antonio Evangelista</span></td></tr>
+<tr><td>08/11</td><td><span class="vm-participantes">Divonei</span></td><td>178</td><td><span class="vm-tema">Ande no caminho da integridade</span></td><td><span class="vm-participantes">Homero</span></td></tr>
+<tr><td>15/11</td><td><span class="vm-participantes">Josiano</span></td><td>172</td><td><span class="vm-tema">Que reputação você tem perante Deus?</span></td><td><span class="vm-participantes">Ilberson</span></td></tr>
+<tr><td>22/11</td><td><span class="vm-participantes">Adilson</span></td><td>189</td><td><span class="vm-tema">Ande com Deus e receba bênçãos para sempre</span></td><td><span class="vm-participantes">Clair</span></td></tr>
+<tr><td>29/11</td><td><span class="vm-participantes">—</span></td><td>—</td><td><span class="vm-tema">Assembleia</span></td><td><span class="vm-participantes">—</span></td></tr>
+</tbody></table></div>
+</div>
+<div class="section" id="dirigentes-campo">
+<h3>Dirigentes de campo — sábado de manhã</h3>
+<div class="table-wrap"><table><thead><tr><th>Data</th><th>Responsável</th></tr></thead><tbody>
+<tr><td>07/11</td><td>Lucas Martins</td></tr><tr><td>14/11</td><td>Adão</td></tr><tr><td>21/11</td><td>Antônio Neto</td></tr><tr><td>28/11</td><td>Homero</td></tr>
+</tbody></table></div>
+<div class="section" id="partes-ensino">
+<h3>Partes de ensino — Vida e Ministério</h3>
+<div class="table-wrap"><div aria-label="Legenda das cores" class="vm-legenda"><span><i class="tema-dot"></i>Tema da parte</span><span><i class="participante-dot"></i>Participante(s)</span></div><table><thead><tr><th>Data / leitura</th><th>Presidente / oração</th><th>Tesouros da Palavra de Deus</th><th>Faça seu melhor no ministério</th><th>Nossa Vida Cristã</th></tr></thead><tbody>
+<tr><td>04/11 — Jeremias 49–50</td><td>Douglas<br/>Oração: Ilberson</td><td><span class="vm-tema">Ajude outros a se beneficiar da misericórdia de Jeová</span> — <span class="vm-participantes">Jeferson</span><br/><span class="vm-tema">Joias espirituais</span> — <span class="vm-participantes">Antonio Evangelista</span><br/><span class="vm-tema">Leitura da Bíblia</span> — <span class="vm-participantes">Rafael</span></td><td><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Adriana M. / Amanda</span><br/><span class="vm-tema">Cultivando o interesse</span> — <span class="vm-participantes">Cida Chaves / Daniele</span><br/><span class="vm-tema">Fazendo discípulos</span> — <span class="vm-participantes">Ana Clara / Celina</span></td><td><span class="vm-tema">Nunca se esqueça do que Jeová se lembra</span> — <span class="vm-participantes">Homero</span><br/><span class="vm-tema">Estudo bíblico de congregação</span> — <span class="vm-participantes">Lucas / Rafael</span><br/><span class="vm-funcao">Oração final:</span> <span class="vm-participantes">Edésio</span></td></tr>
+<tr><td>11/11 — Jeremias 51–52</td><td>Divoney<br/>Oração: Adão</td><td><span class="vm-tema">Não siga o exemplo de Zedequias</span> — <span class="vm-participantes">Clair</span><br/><span class="vm-tema">Joias espirituais</span> — <span class="vm-participantes">Nilton</span><br/><span class="vm-tema">Leitura da Bíblia</span> — <span class="vm-participantes">Catarino</span></td><td><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Maria das Dores / Nitinha</span><br/><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Cláudia / Edna</span><br/><span class="vm-tema">Discurso</span> — <span class="vm-participantes">Gabriel</span></td><td><span class="vm-tema">Nossos donativos dão glória ao belo nome de Jeová</span> — <span class="vm-participantes">Josiano</span><br/><span class="vm-tema">Estudo bíblico de congregação</span> — <span class="vm-participantes">Valeriano / Felipe</span></td></tr>
+<tr><td>18/11 — Lamentações 1–2</td><td>Adilson<br/>Oração: Geovane</td><td><span class="vm-tema">Uma reação compreensível diante de uma terrível perda</span> — <span class="vm-participantes">Homero</span><br/><span class="vm-tema">Joias espirituais</span> — <span class="vm-participantes">Manuel</span><br/><span class="vm-tema">Leitura da Bíblia</span> — <span class="vm-participantes">Breno</span></td><td><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Eunice / Ana Ramos</span><br/><span class="vm-tema">Cultivando o interesse</span> — <span class="vm-participantes">Edmeia / Eva</span><br/><span class="vm-tema">Consideração</span> — <span class="vm-participantes">Vicente</span></td><td><span class="vm-tema">Não se esqueça de nossos irmãos e irmãs inativos</span> — <span class="vm-participantes">Lucas</span><br/><span class="vm-tema">Estudo bíblico de congregação</span> — <span class="vm-participantes">Jeferson / Reginaldo</span><br/><span class="vm-funcao">Oração final:</span> <span class="vm-participantes">Manuel</span></td></tr>
+<tr><td>29/11 — Leitura semanal da Bíblia</td><td>Assembleia</td><td><span class="vm-tema">Programação especial de assembleia</span></td><td><span class="vm-tema">—</span></td><td><span class="vm-tema">—</span></td></tr>
+</tbody></table></div>
+<p class="note">Os detalhes de 29/11 aparecem como programação de assembleia na imagem. A programação de 25/11 não foi fornecida nas fotos.</p>
+</div>
+</div>
+</section>
+<section class="month" id="2026-12">
+<h2 class="month-title">Dezembro de 2026</h2>
+<div class="section"><h3>Discursos públicos</h3><div class="table-wrap"><div aria-label="Legenda das cores" class="vm-legenda"><span><i class="tema-dot"></i>Tema do discurso</span><span><i class="participante-dot"></i>Participantes</span></div><table><thead><tr><th>Data</th><th>Orador</th><th>Nº</th><th>Tema</th><th>Presidente</th></tr></thead><tbody>
+<tr><td>06/12</td><td><span class="vm-participantes">Samuel</span></td><td><span class="vm-tema">9</span></td><td><span class="vm-tema"><span class="vm-tema">Escute e faça o que a Bíblia diz</span></span></td><td><span class="vm-participantes"><span class="vm-tema">Adão</span></span></td></tr>
+<tr><td>13/12</td><td><span class="vm-participantes">Vicente</span></td><td><span class="vm-tema">30</span></td><td><span class="vm-tema"><span class="vm-tema">Como melhorar a comunicação na família</span></span></td><td><span class="vm-participantes"><span class="vm-tema">Vicente</span></span></td></tr>
+<tr><td>20/12</td><td><span class="vm-participantes">Valeriano</span></td><td><span class="vm-tema">188</span></td><td><span class="vm-tema"><span class="vm-tema">Você confia em Jeová?</span></span></td><td><span class="vm-participantes"><span class="vm-tema">Josiano</span></span></td></tr>
+<tr><td>27/12</td><td><span class="vm-participantes">Douglas</span></td><td><span class="vm-tema">166</span></td><td><span class="vm-tema"><span class="vm-tema">Verdadeira fé</span> — <span class="vm-participantes">O que é e como mostrar</span></span></td><td><span class="vm-participantes"><span class="vm-tema">Nilton</span></span></td></tr>
+</tbody></table></div></div>
+<div class="section"><h3>Dirigentes de campo — sábado de manhã</h3><div class="table-wrap"><table><thead><tr><th>Data</th><th>Responsável</th></tr></thead><tbody>
+<tr><td>05/12</td><td>Jeferson</td></tr><tr><td>12/12</td><td>Gabriel</td></tr><tr><td>19/12</td><td>Samuel</td></tr><tr><td>26/12</td><td>Júlio Cesar</td></tr>
+</tbody></table></div></div>
+<div class="section"><h3>Responsáveis pelos departamentos</h3><p class="empty">A escala de departamentos de dezembro não aparece nas fotos enviadas.</p></div>
+<div class="section">
+<h3>Partes de ensino — Vida e Ministério</h3>
+<div class="table-wrap"><div aria-label="Legenda das cores" class="vm-legenda"><span><i class="tema-dot"></i>Tema da parte</span><span><i class="participante-dot"></i>Participante(s)</span></div><table><thead><tr><th>Data / leitura</th><th>Presidente / oração</th><th>Tesouros da Palavra de Deus</th><th>Faça seu melhor no ministério</th><th>Nossa Vida Cristã</th></tr></thead><tbody>
+<tr><td>02/12 — Ezequiel 1–2</td><td>Clair<br/>Oração inicial: Samuel<br/>Oração final: Adilson</td><td><span class="vm-tema">Acompanhe o passo do carro celestial de Jeová</span> — <span class="vm-participantes">Ilberson</span><br/><span class="vm-tema">Joias espirituais</span> — <span class="vm-participantes">Adão</span><br/><span class="vm-tema">Leitura da Bíblia</span> — <span class="vm-participantes">Felipe</span></td><td><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Ilda / Elaine</span><br/><span class="vm-tema">Fazendo discípulos</span> — <span class="vm-participantes">Ilmara / Ívia</span><br/><span class="vm-tema">Discurso</span> — <span class="vm-participantes">Reginaldo</span></td><td><span class="vm-tema">Necessidades locais</span><br/><span class="vm-tema">Estudo bíblico de congregação</span> — <span class="vm-participantes">Divoney / Nilton</span></td></tr>
+<tr><td>09/12 — Ezequiel 3–4</td><td>Samuel<br/>Oração inicial: Valeriano</td><td><span class="vm-tema">Por que não temos medo de pregar?</span> — <span class="vm-participantes">Vicente</span><br/><span class="vm-tema">Joias espirituais</span> — <span class="vm-participantes">(não indicado)</span><br/><span class="vm-tema">Leitura da Bíblia</span> — <span class="vm-participantes">Geraldo</span></td><td><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Iviny / Izaúria</span><br/><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Ana de Jesus / Luana</span><br/><span class="vm-tema">Fazendo discípulos</span> — <span class="vm-participantes">Mariana / Kátia</span></td><td><span class="vm-tema">Necessidades locais</span><br/><span class="vm-tema">Estudo bíblico de congregação</span> — <span class="vm-participantes">Douglas / Gabriel</span></td></tr>
+<tr><td>16/12 — Ezequiel 5–6</td><td>Jéferson<br/>Oração inicial: Homero</td><td><span class="vm-tema">Pessoas que adoram ídolos deixam Jeová muito triste</span> — <span class="vm-participantes">Adilson</span><br/><span class="vm-tema">Joias espirituais</span> — <span class="vm-participantes">Ilberson</span><br/><span class="vm-tema">Leitura da Bíblia</span> — <span class="vm-participantes">João Antônio</span></td><td><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Jaíne / Joana</span><br/><span class="vm-tema">Cultivando o interesse</span> — <span class="vm-participantes">Maria Fernandes / Magdalía</span><br/><span class="vm-tema">Consideração</span> — <span class="vm-participantes">Divoney</span></td><td><span class="vm-tema">Por que não participamos de cerimônias nacionalistas?</span> — <span class="vm-participantes">Samuel</span><br/><span class="vm-tema">Estudo bíblico de congregação</span> — <span class="vm-participantes">Josiano / Geovane</span></td></tr>
+<tr><td>23/12 — Ezequiel 7–8</td><td>Homero<br/>Oração inicial: Antônio Evangelista</td><td><span class="vm-tema">O dia de Jeová virá na hora certa</span> — <span class="vm-participantes">Lucas</span><br/><span class="vm-tema">Joias espirituais</span> — <span class="vm-participantes">Antônio Evangelista</span><br/><span class="vm-tema">Leitura da Bíblia</span> — <span class="vm-participantes">Júnior Almeida</span></td><td><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Nair / Neide</span><br/><span class="vm-tema">Cultivando o interesse</span> — <span class="vm-participantes">Meire / Lúcia</span><br/><span class="vm-tema">Fazendo discípulos</span> — <span class="vm-participantes">Jardiele / Laura</span></td><td><span class="vm-tema">Pense nas consequências</span> — <span class="vm-participantes">Douglas</span><br/><span class="vm-tema">Estudo bíblico de congregação</span> — <span class="vm-participantes">Clair / Adão</span></td></tr>
+<tr><td>30/12 — Ezequiel 9–10</td><td>Valeriano</td><td>Detalhes não aparecem completos na foto</td><td>Detalhes não aparecem completos na foto</td><td>Detalhes não aparecem completos na foto</td></tr>
+</tbody></table></div>
+<p class="note">A imagem de 30/12 mostra apenas o cabeçalho da reunião e o presidente Valeriano; os demais itens não ficaram visíveis.</p>
+</div>
+</section>
+<section class="month" id="2027-01">
+<h2 class="month-title">Janeiro de 2027</h2>
+<div class="section"><h3>Dirigentes de campo — sábado de manhã</h3><div class="table-wrap"><table><thead><tr><th>Data</th><th>Responsável</th></tr></thead><tbody>
+<tr><td>02/01</td><td>Adão</td></tr><tr><td>09/01</td><td>Divoney</td></tr><tr><td>16/01</td><td>Valeriano</td></tr><tr><td>16/01</td><td>Nilton</td></tr><tr><td>23/01</td><td>Paulo Josiano</td></tr>
+</tbody></table></div><p class="note">A foto mostra duas entradas em 16/01. Mantive ambas como aparecem, para confirmação.</p></div>
+<div class="section"><h3>Outras programações</h3><p class="empty">Ainda não foram enviadas escalas de departamentos ou discursos públicos para janeiro.</p></div>
+</section>
+<section class="section" id="testemunho-publico">
+<h3>Designações do testemunho público</h3>
+<p class="note">Novembro de 2026 a fevereiro de 2027</p><div aria-label="Legenda das cores" class="vm-legenda"><span><i class="tema-dot"></i><span class="vm-tema">Nomes dos participantes</span></span></div>
+<div class="table-wrap"><table><thead><tr><th>Data</th><th>Primeira dupla</th><th>Segunda dupla</th></tr></thead><tbody><tr><td>07/11/2026</td><td><span class="vm-tema">Vicente e Adão</span></td><td><span class="vm-tema">Geraldo e Fernanda</span></td></tr><tr><td>14/11/2026</td><td><span class="vm-tema">Samuel e Jardiele</span></td><td><span class="vm-tema">Rosa e Amanda</span></td></tr><tr><td>21/11/2026</td><td><span class="vm-tema">Mariana e Glória</span></td><td><span class="vm-tema">Santinha e Joana</span></td></tr><tr><td>05/12/2026</td><td><span class="vm-tema">Nair e Sônia</span></td><td><span class="vm-tema">Wene e Laura</span></td></tr><tr><td>12/12/2026</td><td><span class="vm-tema">Homero e Rafael</span></td><td><span class="vm-tema">Tânia e Daiane</span></td></tr><tr><td>19/12/2026</td><td><span class="vm-tema">Ana Clara e Edmeia</span></td><td><span class="vm-tema">Branca e Kátia</span></td></tr><tr><td>26/12/2026</td><td><span class="vm-tema">Jardiele e Celina</span></td><td><span class="vm-tema">Joana e Madalena</span></td></tr><tr><td>02/01/2027</td><td><span class="vm-tema">Jefferson e Jeovane</span></td><td><span class="vm-tema">Ilmara e Ilda</span></td></tr><tr><td>09/01/2027</td><td><span class="vm-tema">Vicente e Nair</span></td><td><span class="vm-tema">Antônio Neto e Meire</span></td></tr><tr><td>16/01/2027</td><td><span class="vm-tema">Tânia e Lourdes</span></td><td><span class="vm-tema">Antônio Evangelista e Vanda</span></td></tr><tr><td>23/01/2027</td><td><span class="vm-tema">Edmeia e Tainara</span></td><td><span class="vm-tema">Luciana e Matilúcia</span></td></tr><tr><td>30/01/2027</td><td><span class="vm-tema">Samuel e Edésio</span></td><td><span class="vm-tema">Joana e Rosa</span></td></tr><tr><td>06/02/2027</td><td><span class="vm-tema">Júlio César e Divonei</span></td><td><span class="vm-tema">Ivine e Daiane</span></td></tr><tr><td>13/02/2027</td><td><span class="vm-tema">Wene e Kátia</span></td><td><span class="vm-tema">Nair e Celina</span></td></tr><tr><td>20/02/2027</td><td><span class="vm-tema">Jardiele e Jaine</span></td><td><span class="vm-tema">Mariana e Meire</span></td></tr><tr><td>27/02/2027</td><td><span class="vm-tema">Santinha e Branca</span></td><td><span class="vm-tema">Antônio Evangelista e Tainara</span></td></tr></tbody></table></div>
+</section>
+<section class="section" id="leitores">
+<h3>Escala de leitores</h3>
+<p class="note">Novembro de 2026 a abril de 2027</p><div aria-label="Legenda das cores" class="vm-legenda"><span><i class="tema-dot"></i><span class="vm-tema">Nomes dos participantes</span></span></div>
+<div class="table-wrap"><table><thead><tr><th>Data</th><th>Leitor</th></tr></thead><tbody>
+<tr><td>08/11/2026</td><td><span class="vm-tema">Divoney Ferreira</span></td></tr>
+<tr><td>15/11/2026</td><td><span class="vm-tema">Cláudio Adilson</span></td></tr>
+<tr><td>22/11/2026</td><td><span class="vm-tema">Nilton Reis</span></td></tr>
+<tr><td>29/11/2026</td><td><span class="vm-tema">Gabriel Henrique</span></td></tr>
+<tr><td>06/12/2026</td><td><span class="vm-tema">Jefferson Silva</span></td></tr>
+<tr><td>13/12/2026</td><td><span class="vm-tema">Ilberson Carlos</span></td></tr>
+<tr><td>20/12/2026</td><td><span class="vm-tema">Clair Alves</span></td></tr>
+<tr><td>27/12/2026</td><td><span class="vm-tema">Cláudio Adilson</span></td></tr>
+<tr><td>03/01/2027</td><td><span class="vm-tema">Lucas Martins</span></td></tr>
+<tr><td>10/01/2027</td><td><span class="vm-tema">Paulo Josiano</span></td></tr>
+<tr><td>17/01/2027</td><td><span class="vm-tema">Jefferson Silva</span></td></tr>
+<tr><td>24/01/2027</td><td><span class="vm-tema">Samuel Lucas</span></td></tr>
+<tr><td>31/01/2027</td><td><span class="vm-tema">Divoney Ferreira</span></td></tr>
+<tr><td>07/02/2027</td><td><span class="vm-tema">Jefferson Silva</span></td></tr>
+<tr><td>14/02/2027</td><td><span class="vm-tema">Nilton Reis</span></td></tr>
+<tr><td>21/02/2027</td><td><span class="vm-tema">Gabriel H.</span></td></tr>
+<tr><td>28/02/2027</td><td><span class="vm-tema">Ilberson Carlos</span></td></tr>
+<tr><td>07/03/2027</td><td><span class="vm-tema">Homero Oliveira</span></td></tr>
+<tr><td>14/03/2027</td><td><span class="vm-tema">Divoney Ferreira</span></td></tr>
+<tr><td>21/03/2027</td><td><span class="vm-tema">Nilton Reis</span></td></tr>
+<tr><td>28/03/2027</td><td><span class="vm-tema">Ilberson Carlos</span></td></tr>
+<tr><td>04/04/2027</td><td><span class="vm-tema">Clair Alves</span></td></tr>
+<tr><td>11/04/2027</td><td><span class="vm-tema">Divoney Ferreira</span></td></tr>
+</tbody></table></div>
+</section>
+<section class="section" id="limpeza">
+<h3>Escala de limpeza</h3>
+<div class="table-wrap"><table><thead><tr><th>Grupo</th><th>Identificação</th><th>Responsável</th></tr></thead><tbody>
+<tr><td>1</td><td>Salão</td><td>Cláudio Adilson</td></tr>
+<tr><td>3</td><td>Manoel</td><td>Paulo Josiano</td></tr>
+<tr><td>4</td><td>Vicente</td><td>Vicente Chaves</td></tr>
+<tr><td>5</td><td>Tonhão</td><td>Douglas</td></tr>
+<tr><td>6</td><td>Maria Melo</td><td>Jefferson</td></tr>
+</tbody></table></div>
+</section>
+<section class="section" id="saidas-campo">
+<h3>Saídas de campo</h3>
+<div class="table-wrap"><table><thead><tr><th>Dia</th><th>Horário</th><th>Local / modalidade</th></tr></thead><tbody>
+<tr><td>Segunda-feira</td><td>17h às 19h</td><td>Zoom</td></tr>
+<tr><td>Terça-feira</td><td>17h45</td><td>Salão do Reino</td></tr>
+<tr><td>Quinta-feira</td><td>17h30</td><td>Casa do Manoel</td></tr>
+<tr><td>Sexta-feira</td><td>17h45</td><td>Salão do Reino</td></tr>
+<tr><td>Sábado de manhã</td><td>8h30</td><td>—</td></tr>
+</tbody></table></div>
+</section>
+<footer>Programação iniciada em 01/11/2026 · Confira nomes e datas com a escala original.</footer>
+</main>
+
+</div>
+<script>
+const buttons=[...document.querySelectorAll('.month-nav button')], select=document.getElementById('monthSelect');
+function showMonth(id){document.querySelectorAll('.month').forEach(x=>x.classList.toggle('active',x.id===id));buttons.forEach(x=>x.classList.toggle('active',x.dataset.month===id));select.value=id}
+buttons.forEach(b=>b.addEventListener('click',()=>showMonth(b.dataset.month)));
+select.addEventListener('change',()=>showMonth(select.value));
+document.querySelectorAll('.quick-nav a').forEach(link=>link.addEventListener('click',e=>{
+ const target=document.querySelector(link.getAttribute('href'));
+ if(!target) return;
+ const month=target.closest('.month');
+ if(month) showMonth(month.id);
+ e.preventDefault();
+ history.replaceState(null,'',link.getAttribute('href'));
+ setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),30);
+}));
+document.getElementById('search').addEventListener('input',e=>{
+ const q=e.target.value.trim().toLocaleLowerCase('pt-BR');
+ document.querySelectorAll('.month.active tr').forEach(r=>r.style.display=r.innerText.toLocaleLowerCase('pt-BR').includes(q)?'':'none');
+});
+</script>
+<script type="module">
+const PROJECT_URL = "https://xkjjmqqdlfgwvnayvzhn.supabase.co";
+const PUBLIC_KEY = "sb_publishable_i9OgwL5tEGDVRMWjKIrwbA_EUAD82Se";
+const el = id => document.getElementById(id);
+const content = el("program-content");
+const say = message => { el("admin-status").textContent = message; };
+let client = null, authorized = false, editing = false, originalHTML = "";
+
+function reconnectControls(){
+ const buttons = [...document.querySelectorAll('.month-nav button')];
+ const select = el('monthSelect');
+ const activate = id => {
+  document.querySelectorAll('.month').forEach(node => node.classList.toggle('active', node.id === id));
+  buttons.forEach(node => node.classList.toggle('active', node.dataset.month === id));
+  if(select) select.value = id;
+ };
+ buttons.forEach(button => button.addEventListener('click', () => activate(button.dataset.month)));
+ if(select) select.addEventListener('change', () => activate(select.value));
+ document.querySelectorAll('.quick-nav a').forEach(link => link.addEventListener('click', event => {
+  const target = document.querySelector(link.getAttribute('href'));
+  if(!target) return;
+  const month = target.closest('.month'); if(month) activate(month.id);
+  event.preventDefault(); history.replaceState(null, '', link.getAttribute('href'));
+  setTimeout(() => target.scrollIntoView({behavior:'smooth', block:'start'}), 30);
+ }));
+ const search = el('search');
+ if(search) search.addEventListener('input', event => {
+  const q = event.target.value.trim().toLocaleLowerCase('pt-BR');
+  document.querySelectorAll('.month.active tr').forEach(row => row.style.display = row.innerText.toLocaleLowerCase('pt-BR').includes(q) ? '' : 'none');
+ });
+}
+
+try {
+ const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+ client = createClient(PROJECT_URL, PUBLIC_KEY);
+} catch (err) { say('Não foi possível iniciar a conexão. Confira a internet e recarregue a página.'); }
+
+async function loadShared(){
+ if(!client) return;
+ const {data, error} = await client.from('programacao').select('id,dados').order('id',{ascending:true}).limit(1).maybeSingle();
+ if(error){ say('A versão local está visível, mas a sincronização falhou. Verifique a configuração do banco.'); return; }
+ if(data && data.dados && typeof data.dados.html === 'string' && data.dados.html){
+  content.innerHTML = data.dados.html;
+  reconnectControls();
+  say('Programação compartilhada carregada.');
+ } else say('A programação ainda não foi publicada no banco. O administrador deve entrar e salvar a versão inicial.');
+}
+
+el('admin-login').addEventListener('click', async () => {
+ if(!client) return say('Conexão indisponível.');
+ const email = el('admin-email').value.trim(), password = el('admin-password').value;
+ if(!email || !password) return say('Informe o e-mail e a senha.');
+ el('admin-login').disabled = true; say('Verificando acesso...');
+ const {data, error} = await client.auth.signInWithPassword({email,password});
+ el('admin-login').disabled = false;
+ if(error) return say('Não foi possível entrar. Confira o e-mail e a senha.');
+ const {data: row, error: checkError} = await client.from('administradores').select('usuario_id').eq('usuario_id',data.user.id).maybeSingle();
+ if(checkError || !row){ await client.auth.signOut(); return say('Este usuário não está autorizado como administrador.'); }
+ authorized = true;
+ el('admin-login').hidden = el('admin-email').hidden = el('admin-password').hidden = true;
+ el('admin-edit').hidden = el('admin-logout').hidden = false;
+ el('admin-invite-area').hidden = false;
+ say('Acesso autorizado. Você pode editar a programação e convidar outros administradores.');
+});
+
+el('admin-edit').addEventListener('click', () => {
+ if(!authorized) return;
+ originalHTML = content.innerHTML; editing = true; content.contentEditable = 'true';
+ el('admin-edit').hidden = true; el('admin-save').hidden = el('admin-cancel').hidden = false;
+ say('Modo de edição ativado. Altere os textos e clique em Salvar alterações.');
+});
+
+el('admin-cancel').addEventListener('click', () => {
+ content.innerHTML = originalHTML; content.contentEditable = 'false'; editing = false; reconnectControls();
+ el('admin-save').hidden = el('admin-cancel').hidden = true; el('admin-edit').hidden = false; say('Edição cancelada.');
+});
+
+el('admin-save').addEventListener('click', async () => {
+ if(!authorized || !editing || !client) return;
+ el('admin-save').disabled = true; say('Salvando programação...');
+ const {data: existing, error: lookupError} = await client.from('programacao').select('id').order('id',{ascending:true}).limit(1).maybeSingle();
+ if(lookupError){ el('admin-save').disabled = false; return say('Não foi possível consultar a programação no banco.'); }
+ const payload = {dados:{html:content.innerHTML}, atualizado_em:new Date().toISOString()};
+ const result = existing ? await client.from('programacao').update(payload).eq('id',existing.id) : await client.from('programacao').insert(payload);
+ el('admin-save').disabled = false;
+ if(result.error) return say('Falha ao salvar. Verifique as políticas de acesso do Supabase.');
+ content.contentEditable = 'false'; editing = false; reconnectControls();
+ el('admin-save').hidden = el('admin-cancel').hidden = true; el('admin-edit').hidden = false;
+ say('Programação salva e publicada para os visitantes.');
+});
+
+el('admin-invite').addEventListener('click', async () => {
+ if(!authorized || !client) return say('Entre como administrador antes de enviar convites.');
+ const email = el('invite-email').value.trim();
+ if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('Informe um endereço de e-mail válido.');
+ const {data:{session}} = await client.auth.getSession();
+ if(!session) return say('Sua sessão expirou. Entre novamente.');
+ el('admin-invite').disabled = true; say('Enviando convite...');
+ try {
+  const response = await fetch('/.netlify/functions/invite-admin', {
+   method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.access_token}`},
+   body:JSON.stringify({email})
+  });
+  const result = await response.json().catch(() => ({}));
+  if(!response.ok) throw new Error(result.error || 'Não foi possível enviar o convite.');
+  el('invite-email').value = '';
+  say(result.message || 'Convite enviado. A pessoa deve abrir o e-mail e concluir o cadastro.');
+ } catch(error) { say(error.message || 'Falha ao enviar o convite.'); }
+ finally { el('admin-invite').disabled = false; }
+});
+
+el('admin-logout').addEventListener('click', async () => {
+ if(editing) content.innerHTML = originalHTML;
+ content.contentEditable = 'false'; await client.auth.signOut(); authorized = editing = false; reconnectControls();
+ el('admin-login').hidden = el('admin-email').hidden = el('admin-password').hidden = false;
+ el('admin-invite-area').hidden = true; el('invite-email').value = '';
+ el('admin-edit').hidden = el('admin-save').hidden = el('admin-cancel').hidden = el('admin-logout').hidden = true;
+ say('Você saiu da área administrativa.');
+});
+await loadShared();
+</script>
+
+</body></html>

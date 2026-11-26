@@ -128,6 +128,143 @@ td:not(:first-child){color:var(--pessoa-ink)}
  td:not(:first-child){color:#9a4b16!important}
 }
 </style>
+
+<style id="correcao-visual-final">
+/* Cores aplicadas ao texto, sem alterar o desenho dos lembretes de eventos. */
+:root {
+  --cor-tema: #1763a6;
+  --cor-participante: #b85b19;
+  --cor-data: #267443;
+  --cor-secao: #65548f;
+}
+
+/* Títulos e cabeçalhos das programações */
+.month-title,
+.programacao-correcao .section h3,
+.section h3 {
+  color: var(--cor-secao) !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+.section h3 {
+  border-bottom: 1px solid #e6e0f1;
+  padding: 8px 2px 10px;
+}
+th {
+  color: var(--cor-secao) !important;
+  background: transparent !important;
+}
+
+/* Mantém as tabelas claras: os destaques ficam nas letras. */
+tbody tr:nth-child(even) td,
+tbody tr:hover td {
+  background: transparent !important;
+}
+td:first-child {
+  color: var(--cor-data) !important;
+  background: transparent !important;
+}
+
+/* Temas e nomes nas partes que usam marcação de texto. */
+.vm-tema {
+  color: var(--cor-tema) !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-weight: 750;
+}
+.vm-participantes,
+.vm-funcao {
+  color: var(--cor-participante) !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-weight: 750;
+}
+
+/* Seções sem marcação individual: identifica nomes pelas colunas. */
+.schedule-departamentos td:not(:first-child),
+.schedule-dirigentes td:nth-child(2),
+.schedule-ensino td:nth-child(2),
+.schedule-testemunho td:not(:first-child),
+.schedule-leitores td:last-child,
+.schedule-limpeza td:last-child {
+  color: var(--cor-participante) !important;
+}
+
+/* Nos discursos, somente o tema fica azul; orador e presidente ficam laranja. */
+.schedule-discursos td:nth-child(2),
+.schedule-discursos td:nth-child(5) {
+  color: var(--cor-participante) !important;
+}
+.schedule-discursos td:nth-child(4) {
+  color: var(--cor-tema) !important;
+}
+.schedule-discursos td:nth-child(2) .vm-tema,
+.schedule-discursos td:nth-child(5) .vm-tema {
+  color: var(--cor-participante) !important;
+}
+.schedule-discursos td:nth-child(4) .vm-participantes {
+  color: var(--cor-tema) !important;
+}
+
+/* Os nomes das escalas de leitores e testemunho são participantes, não temas. */
+.schedule-testemunho .vm-tema,
+.schedule-leitores .vm-tema {
+  color: var(--cor-participante) !important;
+}
+
+/* A primeira coluna da limpeza é número de grupo, não data. */
+.schedule-limpeza td:first-child {
+  color: #334155 !important;
+  font-weight: 650;
+}
+
+/* Os lembretes mantêm integralmente cartões, fundos, espaçamentos e disposição.
+   Apenas a cor do texto passa para verde. */
+.evento time,
+.evento strong,
+.evento span {
+  color: var(--cor-data) !important;
+}
+
+/* Atalhos com ícones: mantém a posição e o funcionamento dos links existentes. */
+.quick-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid #d8dce5 !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  color: #315477 !important;
+  text-decoration: none;
+  box-shadow: 0 1px 3px #17203310;
+  transition: border-color .15s ease, transform .15s ease;
+}
+.quick-nav a:hover,
+.quick-nav a:focus {
+  border-color: #8b9bb2 !important;
+  transform: translateY(-1px);
+}
+.quick-nav a[href="#departamentos"]::before { content: "🏢"; }
+.quick-nav a[href="#discursos"]::before { content: "🎤"; }
+.quick-nav a[href="#dirigentes-campo"]::before { content: "👥"; }
+.quick-nav a[href="#partes-ensino"]::before { content: "📖"; }
+.quick-nav a[href="#testemunho-publico"]::before { content: "🗣️"; }
+.quick-nav a[href="#leitores"]::before { content: "📚"; }
+.quick-nav a[href="#limpeza"]::before { content: "🧹"; }
+.quick-nav a[href="#saidas-campo"]::before { content: "🚶"; }
+@media (max-width: 600px) {
+  .quick-nav { gap: 7px; }
+  .quick-nav a { padding: 7px 9px; font-size: 12px; }
+}
+@media print {
+  .section h3, th { color: var(--cor-secao) !important; background: transparent !important; }
+  .evento time, .evento strong, .evento span { color: var(--cor-data) !important; }
+}
+</style>
+
 </head>
 <body>
 
@@ -361,7 +498,31 @@ const content = el("program-content");
 const say = message => { el("admin-status").textContent = message; };
 let client = null, authorized = false, editing = false, originalHTML = "";
 
+function applyScheduleColorClasses(){
+ const rules = [
+  [/responsáveis pelos departamentos/i, 'schedule-departamentos'],
+  [/discursos públicos/i, 'schedule-discursos'],
+  [/dirigentes de campo/i, 'schedule-dirigentes'],
+  [/partes de ensino/i, 'schedule-ensino'],
+  [/designações do testemunho público/i, 'schedule-testemunho'],
+  [/escala de leitores/i, 'schedule-leitores'],
+  [/escala de limpeza/i, 'schedule-limpeza'],
+  [/saídas de campo/i, 'schedule-saidas']
+ ];
+ content.querySelectorAll('.section').forEach(section => {
+  section.classList.remove(...rules.map(([, className]) => className));
+  const heading = section.querySelector(':scope > h3');
+  if(!heading) return;
+  const title = heading.textContent.trim();
+  const match = rules.find(([pattern]) => pattern.test(title));
+  if(match) section.classList.add(match[1]);
+ });
+}
+
+applyScheduleColorClasses();
+
 function reconnectControls(){
+ applyScheduleColorClasses();
  const buttons = [...document.querySelectorAll('.month-nav button')];
  const select = el('monthSelect');
  const activate = id => {

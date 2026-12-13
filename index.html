@@ -716,7 +716,7 @@ const oldNov=$("#departamentos");if(oldNov)oldNov.id="departamentos-novembro";
  const november=document.getElementById("2026-11");if(november)november.remove();
 const novemberOption=$('option[value="2026-11"]',sel);if(novemberOption)novemberOption.remove();
 const novemberButton=$('button[data-month="2026-11"]',nav);if(novemberButton)novemberButton.remove();
-$$(".month:not(#2026-11) .section").forEach(s=>{
+$$('.month:not([id="2026-11"]) .section').forEach(s=>{
  const h=$(":scope > h3",s);
  if(h&&/discursos públicos/i.test(h.textContent))s.remove();
 });

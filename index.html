@@ -712,6 +712,9 @@ const makeSection=(id,title,heads,rows)=>{
 };
 const months=[["2026-12","Dezembro de 2026",12],["2027-01","Janeiro de 2027",1],["2027-02","Fevereiro de 2027",2],["2027-03","Março de 2027",3]];
 const oldNov=$("#departamentos");if(oldNov)oldNov.id="departamentos-novembro";
+ const november=document.getElementById("2026-11");if(november)november.remove();
+const novemberOption=$('option[value="2026-11"]',sel);if(novemberOption)novemberOption.remove();
+const novemberButton=$('button[data-month="2026-11"]',nav);if(novemberButton)novemberButton.remove();
 $$(".month:not(#2026-11) .section").forEach(s=>{
  const h=$(":scope > h3",s);
  if(h&&/discursos públicos/i.test(h.textContent))s.remove();

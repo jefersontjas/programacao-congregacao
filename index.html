@@ -635,5 +635,91 @@ el('admin-logout').addEventListener('click', async () => {
 });
 await loadShared();
 </script>
-
+/* Atualização de Departamentos e Discursos Públicos.
+   Cole este script imediatamente antes de </body> no HTML atual. */
+(() => {
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const dep=[
+["06/12/2026","CLAIR","REGINALDO","RAFAEL","NILTON","GABRIEL / FELIPE","JEFERSON SILVA"],
+["09/12/2026","ADILSON","DIVONEY","GEOVANE","RAFAEL","GABRIEL / FELIPE","—"],
+["13/12/2026","GERALDO LOPES","JULIO CESAR","ADÃO","NILTON","GABRIEL / RAFAEL","ILBERSON CARLOS"],
+["16/12/2026","GEOVANE RIBEIRO","ADÃO","JULIO CESAR","EDESIO","GABRIEL / FELIPE","—"],
+["20/12/2026","GABRIEL","ANTONIO N","SANTOS A","MATEUS","RAFAEL / RAFAEL","CLAIR ALVES"],
+["23/12/2026","REGINALDO","DOUGLAS","RAFAEL","ADÃO","GABRIEL / FELIPE","—"],
+["27/12/2026","DIVONEY FERREIRA","VICENTE","VALERIANO","FELIPE","GABRIEL / RAFAEL","CLAUDIO ADILSON"],
+["30/12/2026","EDESIO FERREIRA","RAFAEL","ANT. NETO","JULIO C","GABRIEL / FELIPE","—"],
+["03/01/2027","GABRIEL","GEOVANE R","GABRIEL","SANTOS A","RAFAEL / FELIPE","LUCAS MARTINS"],
+["06/01/2027","CLAIR","FELIPE G","NILTON","ADÃO","GABRIEL / RAFAEL","—"],
+["10/01/2027","JEFERSON","RAFAEL","ILBERSON","GEOVANE","GABRIEL / FELIPE","PAULO JOSIANO"],
+["13/01/2027","SANTOS ALVES","SAMUEL","JEFERSON","JOÃO","GABRIEL / RAFAEL","—"],
+["17/01/2027","ADÃO AMORIM","DIVONEY","ANT. NETO","REGINALDO","GABRIEL / RAFAEL","JEFERSON SILVA"],
+["20/01/2027","CLAIR","REGINALDO","MATEUS","GABRIEL","FELIPE / RAFAEL","—"],
+["24/01/2027","ANTONIO NETO","JULIO CESAR","REGINALDO","FELIPE","GABRIEL / RAFAEL","SAMUEL LUCAS"],
+["27/01/2027","GABRIEL","PAULO A.","MATEUS","DIVONEY","FELIPE / RAFAEL","—"],
+["31/01/2027","REGINALDO","JEFERSON","GEOVANE","RAFAEL","GABRIEL / FELIPE","DIVONEY FERREIRA"],
+["03/02/2027","GEOVANE RIBEIRO","FELIPE","DIVONEY","JULIO CESAR","GABRIEL / RAFAEL","—"],
+["07/02/2027","DIVONEY FERREIRA","ADÃO","JULIO C","ILBERSON","GABRIEL / FELIPE","JEFERSON SILVA"],
+["10/02/2027","JULIO CESAR","NILTON","ILBERSON","SANTOS A","GABRIEL / RAFAEL","—"],
+["14/02/2027","ADILSON","ILBERSON","JEFERSON","MATEUS","GABRIEL / FELIPE","NILTON REIS"],
+["17/02/2027","ANTONIO EVANG","JULIO CESAR","SANTOS A.","JOÃO","GABRIEL / RAFAEL","—"],
+["21/02/2027","ADÃO","REGINALDO","MATEUS","NILTON","GABRIEL / FELIPE","GABRIEL H."],
+["24/02/2027","CLAIR","FELIPE","DIVONEY","JOÃO","GABRIEL / RAFAEL","—"],
+["28/02/2027","ANTONIO EVANG","JULIO CESAR","SANTOS A.","GEOVANE","GABRIEL / RAFAEL","ILBERSON CARLOS"],
+["03/03/2027","ADÃO","REGINALDO","MATEUS","NILTON","GABRIEL / FELIPE","—"],
+["07/03/2027","JULIO C","NILTON","ANT. NETO","MATEUS","GABRIEL / FELIPE","HOMERO OLIVEIRA"]];
+const talks=[
+["06/12/2026","Samuel","9","Escute e faça o que a Bíblia diz","Adão"],
+["13/12/2026","Vicente","30","Como melhorar a comunicação na família","Vicente"],
+["20/12/2026","Josiano","172","Que reputação você tem perante Deus","Antônio Evangelista"],
+["27/12/2026","Jeferson","79","Você vai escolher ser amigo de Deus?","Divonei"],
+["03/01/2027","Leanderson","78","Sirva a Jeová com o coração alegre","Homero"],
+["10/01/2027","Valeriano","188","Você confia em Jeová?","Reginaldo"],
+["17/01/2027","Douglas","166","Sirva a Jeová com o coração alegre","Nilton"],
+["24/01/2027","Ilberson","37","Obedecer a Deus é mesmo a melhor coisa a fazer?","Clair"],
+["31/01/2027","Clair","60","Você tem um objetivo na vida?","Samuel"],
+["07/02/2027","Divonei","107","Você está treinando bem a sua consciência?","Ilberson"],
+["14/02/2027","André","—","Visita do superintendente de circuito","—"],
+["21/02/2027","Rafael","71","Mantenha-se desperto — Por que e como?","Jeferson"],
+["28/02/2027","Lucas Martins","186","Sirva em união com o povo feliz de Deus","Adão"],
+["06/03/2027","—","—","Reunião especial com o Corpo Governante","Samuel"],
+["14/03/2027","Ivan Francisco","—","Será possível viver sem medo? (discurso especial)","Josiano"],
+["14/03/2027","Samuel","194","Como a sabedoria de Deus nos ajuda?","Reginaldo"],
+["28/03/2027","Adilson","103","Como você pode ter a verdadeira alegria?","Valeriano"]];
+const main=$("#program-content"), nav=$(".month-nav"), sel=$("#monthSelect");
+if(!main||!nav||!sel)return;
+const headersDep=["Data","Indicador de entrada","Indicador no salão","Volante 1","Volante 2","Som","Leitor de A Sentinela"];
+const makeSection=(id,title,heads,rows)=>{
+ const s=document.createElement("section");s.className="section";if(id)s.id=id;
+ const h=document.createElement("h3");h.textContent=title;s.append(h);
+ const w=document.createElement("div");w.className="table-wrap";
+ const t=document.createElement("table"),th=document.createElement("thead"),trh=document.createElement("tr");
+ heads.forEach(x=>{const c=document.createElement("th");c.textContent=x;trh.append(c)});th.append(trh);
+ const tb=document.createElement("tbody");
+ rows.forEach(row=>{const tr=document.createElement("tr");row.forEach((v,i)=>{const td=document.createElement("td");if(i===0){const b=document.createElement("strong");b.textContent=v;td.append(b)}else td.textContent=v;tr.append(td)});tb.append(tr)});
+ t.append(th,tb);w.append(t);s.append(w);return s;
+};
+const months=[["2026-12","Dezembro de 2026",12],["2027-01","Janeiro de 2027",1],["2027-02","Fevereiro de 2027",2],["2027-03","Março de 2027",3]];
+const oldNov=$("#departamentos");if(oldNov)oldNov.id="departamentos-novembro";
+$$(".month .section").forEach(s=>{const h=$(":scope > h3",s);if(h&&/discursos públicos/i.test(h.textContent))s.remove()});
+months.forEach(([id,label,n])=>{
+ let m=$("#"+id);
+ if(m) $$(".section",m).forEach(sec=>{const title=$(":scope > h3",sec)?.textContent||"";if(/responsáveis pelos departamentos|outras programações/i.test(title))sec.remove()});
+ if(!m){m=document.createElement("section");m.className="month";m.id=id;const h=document.createElement("h2");h.className="month-title";h.textContent=label;m.append(h);main.insertBefore(m,$("#testemunho-publico"))}
+ const h2=$(":scope > .month-title",m);if(h2)h2.textContent=label;
+ const dr=dep.filter(r=>Number(r[0].slice(3,5))===n);
+ const tr=talks.filter(r=>Number(r[0].slice(3,5))===n);
+ if(dr.length)m.append(makeSection(id==="2026-12"?"departamentos":null,"Responsáveis pelos departamentos — reuniões de quarta-feira e domingo",headersDep,dr));
+ if(tr.length)m.append(makeSection(id==="2026-12"?"discursos":null,"Discursos públicos",["Data","Orador","Nº","Tema / evento","Presidente"],tr));
+});
+[["2027-02","Fevereiro 2027"],["2027-03","Março 2027"]].forEach(([id,label])=>{
+ if(!$(`option[value="${id}"]`,sel)){const o=document.createElement("option");o.value=id;o.textContent=label;sel.append(o)}
+ if(!$(`button[data-month="${id}"]`,nav)){const b=document.createElement("button");b.type="button";b.dataset.month=id;b.textContent=label;nav.append(b)}
+});
+const activate=id=>{$$(".month").forEach(x=>x.classList.toggle("active",x.id===id));$$(".month-nav button").forEach(x=>x.classList.toggle("active",x.dataset.month===id));sel.value=id};
+$$(".month-nav button").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.month)));
+sel.addEventListener("change",()=>activate(sel.value));
+const quick=$('.quick-nav a[href="#discursos"]');
+if(quick)quick.addEventListener("click",()=>{activate("2026-12");setTimeout(()=>$("#discursos")?.scrollIntoView({behavior:"smooth",block:"start"}),50)});
+const st=document.createElement("style");st.textContent=".month .section td:first-child strong{font-weight:800;color:#267443}@media print{.month{display:block!important}.month .section{break-inside:avoid}}";document.head.append(st);
+})();
 </body></html>

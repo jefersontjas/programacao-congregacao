@@ -370,6 +370,7 @@ td:first-child {
 <div class="table-wrap"><table><thead><tr><th>Data</th><th>Responsável</th></tr></thead><tbody>
 <tr><td>07/11</td><td>Lucas Martins</td></tr><tr><td>14/11</td><td>Adão</td></tr><tr><td>21/11</td><td>Antônio Neto</td></tr><tr><td>28/11</td><td>Homero</td></tr>
 </tbody></table></div>
+</div>
 <div class="section" id="partes-ensino">
 <h3>Partes de ensino — Vida e Ministério</h3>
 <div class="table-wrap"><div aria-label="Legenda das cores" class="vm-legenda"><span><i class="tema-dot"></i>Tema da parte</span><span><i class="participante-dot"></i>Participante(s)</span></div><table><thead><tr><th>Data / leitura</th><th>Presidente / oração</th><th>Tesouros da Palavra de Deus</th><th>Faça seu melhor no ministério</th><th>Nossa Vida Cristã</th></tr></thead><tbody>
@@ -379,7 +380,6 @@ td:first-child {
 <tr><td>29/11 — Leitura semanal da Bíblia</td><td>Assembleia</td><td><span class="vm-tema">Programação especial de assembleia</span></td><td><span class="vm-tema">—</span></td><td><span class="vm-tema">—</span></td></tr>
 </tbody></table></div>
 <p class="note">Os detalhes de 29/11 aparecem como programação de assembleia na imagem. A programação de 25/11 não foi fornecida nas fotos.</p>
-</div>
 </div>
 </section>
 <section class="month" id="2026-12">
@@ -395,7 +395,7 @@ td:first-child {
 </tbody></table></div></div>
 <div class="section"><h3>Responsáveis pelos departamentos</h3><p class="empty">A escala de departamentos de dezembro não aparece nas fotos enviadas.</p></div>
 <div class="section">
-<h3>Partes de ensino — Vida e Ministério</h3></div>
+<h3>Partes de ensino — Vida e Ministério</h3>
 <div class="table-wrap"><div aria-label="Legenda das cores" class="vm-legenda"><span><i class="tema-dot"></i>Tema da parte</span><span><i class="participante-dot"></i>Participante(s)</span></div><table><thead><tr><th>Data / leitura</th><th>Presidente / oração</th><th>Tesouros da Palavra de Deus</th><th>Faça seu melhor no ministério</th><th>Nossa Vida Cristã</th></tr></thead><tbody>
 <tr><td>02/12 — Ezequiel 1–2</td><td>Clair<br/>Oração inicial: Samuel<br/>Oração final: Adilson</td><td><span class="vm-tema">Acompanhe o passo do carro celestial de Jeová</span> — <span class="vm-participantes">Ilberson</span><br/><span class="vm-tema">Joias espirituais</span> — <span class="vm-participantes">Adão</span><br/><span class="vm-tema">Leitura da Bíblia</span> — <span class="vm-participantes">Felipe</span></td><td><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Ilda / Elaine</span><br/><span class="vm-tema">Fazendo discípulos</span> — <span class="vm-participantes">Ilmara / Ívia</span><br/><span class="vm-tema">Discurso</span> — <span class="vm-participantes">Reginaldo</span></td><td><span class="vm-tema">Necessidades locais</span><br/><span class="vm-tema">Estudo bíblico de congregação</span> — <span class="vm-participantes">Divoney / Nilton</span></td></tr>
 <tr><td>09/12 — Ezequiel 3–4</td><td>Samuel<br/>Oração inicial: Valeriano</td><td><span class="vm-tema">Por que não temos medo de pregar?</span> — <span class="vm-participantes">Vicente</span><br/><span class="vm-tema">Joias espirituais</span> — <span class="vm-participantes">(não indicado)</span><br/><span class="vm-tema">Leitura da Bíblia</span> — <span class="vm-participantes">Geraldo</span></td><td><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Iviny / Izaúria</span><br/><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Ana de Jesus / Luana</span><br/><span class="vm-tema">Fazendo discípulos</span> — <span class="vm-participantes">Mariana / Kátia</span></td><td><span class="vm-tema">Necessidades locais</span><br/><span class="vm-tema">Estudo bíblico de congregação</span> — <span class="vm-participantes">Douglas / Gabriel</span></td></tr>
@@ -472,23 +472,53 @@ td:first-child {
 
 </div>
 <script>
-const buttons=[...document.querySelectorAll('.month-nav button')], select=document.getElementById('monthSelect');
-function showMonth(id){document.querySelectorAll('.month').forEach(x=>x.classList.toggle('active',x.id===id));buttons.forEach(x=>x.classList.toggle('active',x.dataset.month===id));select.value=id}
-buttons.forEach(b=>b.addEventListener('click',()=>showMonth(b.dataset.month)));
-select.addEventListener('change',()=>showMonth(select.value));
-document.querySelectorAll('.quick-nav a').forEach(link=>link.addEventListener('click',e=>{
- const target=document.querySelector(link.getAttribute('href'));
- if(!target) return;
- const month=target.closest('.month');
- if(month) showMonth(month.id);
- e.preventDefault();
- history.replaceState(null,'',link.getAttribute('href'));
- setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),30);
-}));
-document.getElementById('search').addEventListener('input',e=>{
- const q=e.target.value.trim().toLocaleLowerCase('pt-BR');
- document.querySelectorAll('.month.active tr').forEach(r=>r.style.display=r.innerText.toLocaleLowerCase('pt-BR').includes(q)?'':'none');
-});
+(() => {
+ const $ = (selector, root=document) => root.querySelector(selector);
+ const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
+ const select = $('#monthSelect');
+ const search = $('#search');
+ function showMonth(id) {
+   const month = document.getElementById(id);
+   if (!month) return;
+   $$('.month').forEach(node => node.classList.toggle('active', node.id === id));
+   $$('.month-nav button').forEach(button => button.classList.toggle('active', button.dataset.month === id));
+   if (select) select.value = id;
+   if (search) { search.value = ''; applySearch(''); }
+ }
+ function applySearch(query) {
+   const q = (query || '').trim().toLocaleLowerCase('pt-BR');
+   $$('.month.active tr').forEach(row => {
+     row.style.display = !q || row.innerText.toLocaleLowerCase('pt-BR').includes(q) ? '' : 'none';
+   });
+ }
+ window.showProgramMonth = showMonth;
+ document.addEventListener('click', event => {
+   const monthButton = event.target.closest('.month-nav button[data-month]');
+   if (monthButton) { showMonth(monthButton.dataset.month); return; }
+   const link = event.target.closest('.quick-nav a');
+   if (!link) return;
+   event.preventDefault();
+   const key = (link.getAttribute('href') || '').slice(1);
+   const patterns = {
+     departamentos: /responsáveis pelos departamentos/i,
+     discursos: /discursos públicos/i,
+     'dirigentes-campo': /dirigentes de campo/i,
+     'partes-ensino': /partes de ensino/i
+   };
+   let target = null;
+   const active = $('.month.active');
+   if (active && patterns[key]) target = $$('.section', active).find(section => patterns[key].test($(':scope > h3', section)?.textContent || ''));
+   if (!target) target = document.getElementById(key);
+   if (!target && patterns[key]) target = $$('.month .section').find(section => patterns[key].test($(':scope > h3', section)?.textContent || ''));
+   if (!target) return;
+   const month = target.closest('.month');
+   if (month) showMonth(month.id);
+   history.replaceState(null, '', '#' + (target.id || key));
+   setTimeout(() => target.scrollIntoView({behavior:'smooth', block:'start'}), 40);
+ });
+ if (select) select.addEventListener('change', () => showMonth(select.value));
+ if (search) search.addEventListener('input', () => applySearch(search.value));
+})();
 </script>
 <script type="module">
 const PROJECT_URL = "https://xkjjmqqdlfgwvnayvzhn.supabase.co";
@@ -523,27 +553,6 @@ applyScheduleColorClasses();
 
 function reconnectControls(){
  applyScheduleColorClasses();
- const buttons = [...document.querySelectorAll('.month-nav button')];
- const select = el('monthSelect');
- const activate = id => {
-  document.querySelectorAll('.month').forEach(node => node.classList.toggle('active', node.id === id));
-  buttons.forEach(node => node.classList.toggle('active', node.dataset.month === id));
-  if(select) select.value = id;
- };
- buttons.forEach(button => button.addEventListener('click', () => activate(button.dataset.month)));
- if(select) select.addEventListener('change', () => activate(select.value));
- document.querySelectorAll('.quick-nav a').forEach(link => link.addEventListener('click', event => {
-  const target = document.querySelector(link.getAttribute('href'));
-  if(!target) return;
-  const month = target.closest('.month'); if(month) activate(month.id);
-  event.preventDefault(); history.replaceState(null, '', link.getAttribute('href'));
-  setTimeout(() => target.scrollIntoView({behavior:'smooth', block:'start'}), 30);
- }));
- const search = el('search');
- if(search) search.addEventListener('input', event => {
-  const q = event.target.value.trim().toLocaleLowerCase('pt-BR');
-  document.querySelectorAll('.month.active tr').forEach(row => row.style.display = row.innerText.toLocaleLowerCase('pt-BR').includes(q) ? '' : 'none');
- });
 }
 
 try {
@@ -691,6 +700,8 @@ if(!main||!nav||!sel)return;
 const headersDep=["Data","Indicador de entrada","Indicador no salão","Volante 1","Volante 2","Som","Leitor de A Sentinela"];
 const makeSection=(id,title,heads,rows)=>{
  const s=document.createElement("section");s.className="section";if(id)s.id=id;
+ if(/responsáveis pelos departamentos/i.test(title))s.classList.add("schedule-departamentos");
+ if(/discursos públicos/i.test(title))s.classList.add("schedule-discursos");
  const h=document.createElement("h3");h.textContent=title;s.append(h);
  const w=document.createElement("div");w.className="table-wrap";
  const t=document.createElement("table"),th=document.createElement("thead"),trh=document.createElement("tr");

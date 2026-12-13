@@ -355,7 +355,7 @@ td:first-child {
 </tbody></table></div>
 <p class="note">Transcrição da foto enviada. Abreviações foram mantidas quando o nome completo não estava claro.</p>
 </div>
-<div class="section" id="discursos">
+<div class="section" id="discursos-novembro">
 <h3>Discursos públicos</h3>
 <div class="table-wrap"><div aria-label="Legenda das cores" class="vm-legenda"><span><i class="tema-dot"></i>Tema do discurso</span><span><i class="participante-dot"></i>Participantes</span></div><table><thead><tr><th>Data</th><th>Orador</th><th>Nº</th><th>Tema</th><th>Presidente</th></tr></thead><tbody>
 <tr><td>01/11</td><td><span class="vm-participantes">Jeferson</span></td><td>79</td><td><span class="vm-tema">Você vai escolher ser amigo de Deus?</span></td><td><span class="vm-participantes">Antonio Evangelista</span></td></tr>
@@ -395,7 +395,7 @@ td:first-child {
 </tbody></table></div></div>
 <div class="section"><h3>Responsáveis pelos departamentos</h3><p class="empty">A escala de departamentos de dezembro não aparece nas fotos enviadas.</p></div>
 <div class="section">
-<h3>Partes de ensino — Vida e Ministério</h3>
+<h3>Partes de ensino — Vida e Ministério</h3></div>
 <div class="table-wrap"><div aria-label="Legenda das cores" class="vm-legenda"><span><i class="tema-dot"></i>Tema da parte</span><span><i class="participante-dot"></i>Participante(s)</span></div><table><thead><tr><th>Data / leitura</th><th>Presidente / oração</th><th>Tesouros da Palavra de Deus</th><th>Faça seu melhor no ministério</th><th>Nossa Vida Cristã</th></tr></thead><tbody>
 <tr><td>02/12 — Ezequiel 1–2</td><td>Clair<br/>Oração inicial: Samuel<br/>Oração final: Adilson</td><td><span class="vm-tema">Acompanhe o passo do carro celestial de Jeová</span> — <span class="vm-participantes">Ilberson</span><br/><span class="vm-tema">Joias espirituais</span> — <span class="vm-participantes">Adão</span><br/><span class="vm-tema">Leitura da Bíblia</span> — <span class="vm-participantes">Felipe</span></td><td><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Ilda / Elaine</span><br/><span class="vm-tema">Fazendo discípulos</span> — <span class="vm-participantes">Ilmara / Ívia</span><br/><span class="vm-tema">Discurso</span> — <span class="vm-participantes">Reginaldo</span></td><td><span class="vm-tema">Necessidades locais</span><br/><span class="vm-tema">Estudo bíblico de congregação</span> — <span class="vm-participantes">Divoney / Nilton</span></td></tr>
 <tr><td>09/12 — Ezequiel 3–4</td><td>Samuel<br/>Oração inicial: Valeriano</td><td><span class="vm-tema">Por que não temos medo de pregar?</span> — <span class="vm-participantes">Vicente</span><br/><span class="vm-tema">Joias espirituais</span> — <span class="vm-participantes">(não indicado)</span><br/><span class="vm-tema">Leitura da Bíblia</span> — <span class="vm-participantes">Geraldo</span></td><td><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Iviny / Izaúria</span><br/><span class="vm-tema">Iniciando conversas</span> — <span class="vm-participantes">Ana de Jesus / Luana</span><br/><span class="vm-tema">Fazendo discípulos</span> — <span class="vm-participantes">Mariana / Kátia</span></td><td><span class="vm-tema">Necessidades locais</span><br/><span class="vm-tema">Estudo bíblico de congregação</span> — <span class="vm-participantes">Douglas / Gabriel</span></td></tr>
@@ -635,8 +635,9 @@ el('admin-logout').addEventListener('click', async () => {
 });
 await loadShared();
 </script>
-/* Atualização de Departamentos e Discursos Públicos.
-   Cole este script imediatamente antes de </body> no HTML atual. */
+<script>
+window.addEventListener('load', () => {
+/* Atualização de Departamentos e Discursos Públicos. */
 (() => {
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const dep=[
@@ -700,9 +701,12 @@ const makeSection=(id,title,heads,rows)=>{
 };
 const months=[["2026-12","Dezembro de 2026",12],["2027-01","Janeiro de 2027",1],["2027-02","Fevereiro de 2027",2],["2027-03","Março de 2027",3]];
 const oldNov=$("#departamentos");if(oldNov)oldNov.id="departamentos-novembro";
-$$(".month .section").forEach(s=>{const h=$(":scope > h3",s);if(h&&/discursos públicos/i.test(h.textContent))s.remove()});
+$$(".month:not(#2026-11) .section").forEach(s=>{
+ const h=$(":scope > h3",s);
+ if(h&&/discursos públicos/i.test(h.textContent))s.remove();
+});
 months.forEach(([id,label,n])=>{
- let m=$("#"+id);
+ let m=document.getElementById(id);
  if(m) $$(".section",m).forEach(sec=>{const title=$(":scope > h3",sec)?.textContent||"";if(/responsáveis pelos departamentos|outras programações/i.test(title))sec.remove()});
  if(!m){m=document.createElement("section");m.className="month";m.id=id;const h=document.createElement("h2");h.className="month-title";h.textContent=label;m.append(h);main.insertBefore(m,$("#testemunho-publico"))}
  const h2=$(":scope > .month-title",m);if(h2)h2.textContent=label;
@@ -722,4 +726,7 @@ const quick=$('.quick-nav a[href="#discursos"]');
 if(quick)quick.addEventListener("click",()=>{activate("2026-12");setTimeout(()=>$("#discursos")?.scrollIntoView({behavior:"smooth",block:"start"}),50)});
 const st=document.createElement("style");st.textContent=".month .section td:first-child strong{font-weight:800;color:#267443}@media print{.month{display:block!important}.month .section{break-inside:avoid}}";document.head.append(st);
 })();
-</body></html>
+});
+</script>
+</body>
+</html>

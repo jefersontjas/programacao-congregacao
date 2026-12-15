@@ -643,10 +643,10 @@ el('admin-logout').addEventListener('click', async () => {
  say('Você saiu da área administrativa.');
 });
 await loadShared();
-window.dispatchEvent(new Event('load'));
+window.dispatchEvent(new Event('programacao-carregada'));
 </script>
 <script>
-window.addEventListener('load', () => {
+window.addEventListener('programacao-carregada', () => {
 /* Atualização de Departamentos e Discursos Públicos. */
 (() => {
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];

@@ -723,7 +723,7 @@ $$('.month:not([id="2026-11"]) .section').forEach(s=>{
 months.forEach(([id,label,n])=>{
  let m=document.getElementById(id);
  if(m) $$(".section",m).forEach(sec=>{const title=$(":scope > h3",sec)?.textContent||"";if(/responsáveis pelos departamentos|outras programações/i.test(title))sec.remove()});
- if(!m){m=document.createElement("section");m.className="month";m.id=id;const h=document.createElement("h2");h.className="month-title";h.textContent=label;m.append(h);main.insertBefore(m,$("#testemunho-publico"))}
+ if(!m){m=document.createElement("section");m.className="month";m.id=id;const h=document.createElement("h2");h.className="month-title";h.textContent=label;m.append(h);main.append(m)
  const h2=$(":scope > .month-title",m);if(h2)h2.textContent=label;
  const dr=dep.filter(r=>Number(r[0].slice(3,5))===n);
  const tr=talks.filter(r=>Number(r[0].slice(3,5))===n);

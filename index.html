@@ -737,8 +737,8 @@ months.forEach(([id,label,n])=>{
 const activate=id=>{$$(".month").forEach(x=>x.classList.toggle("active",x.id===id));$$(".month-nav button").forEach(x=>x.classList.toggle("active",x.dataset.month===id));sel.value=id};
 $$(".month-nav button").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.month)));
 sel.addEventListener("change",()=>activate(sel.value));
-const quick=$('.quick-nav a[href="#discursos"]');
-if(quick)quick.addEventListener("click",()=>{activate("2026-12");setTimeout(()=>$("#discursos")?.scrollIntoView({behavior:"smooth",block:"start"}),50)});
+
+
 const st=document.createElement("style");st.textContent=".month .section td:first-child strong{font-weight:800;color:#267443}@media print{.month{display:block!important}.month .section{break-inside:avoid}}";document.head.append(st);
 })();
 });

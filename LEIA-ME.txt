@@ -1,0 +1,57 @@
+APLICATIVO DE PROGRAMAÇÃO DA CONGREGAÇÃO — VERSÃO 2
+
+O que esta versão inclui
+- Consulta pública da programação que já existia no aplicativo.
+- Instalação como aplicativo no Android (PWA).
+- Login administrativo pelo mesmo usuário e senha já usados no site.
+- Painel para cadastrar, alterar e excluir designações sem editar o HTML.
+- Cadastro automático do aparelho para notificações após a pessoa permitir e informar seu nome da escala.
+- Lembrete push individual enviado dois dias antes da data da designação.
+- Envio automático diário por função agendada do Netlify.
+
+IMPORTANTE SOBRE AS NOTIFICAÇÕES
+O navegador exige permissão do próprio usuário. Para o aviso ser individual, o aplicativo também precisa saber qual participante está usando aquele aparelho: a pessoa informa uma única vez o nome exatamente como aparece na escala. O cadastro técnico do aparelho é automático; não é necessário criar conta, senha ou preencher dados do aparelho.
+Um mesmo aparelho pode ser associado a mais de um nome repetindo a ativação com cada nome. Um nome informado não é verificado por login; para uso com identificação rigorosa seria necessário acrescentar códigos individuais.
+As notificações dependem de HTTPS, internet no momento da ativação e do envio, permissão concedida e suporte do navegador. O Android/Chrome é o ambiente recomendado. Se a pessoa bloquear notificações, deverá reativá-las nas configurações do navegador.
+
+ETAPA 1 — CONFIGURAR O BANCO SUPABASE
+1. Entre no painel do projeto Supabase já utilizado pelo aplicativo.
+2. Abra SQL Editor e crie uma consulta.
+3. Abra o arquivo supabase/configuracao.sql desta pasta, copie todo o conteúdo e execute.
+4. A tabela existente programacao e o login atual não são apagados. O script cria a tabela de designações e as tabelas internas de notificações.
+
+ETAPA 2 — CRIAR AS CHAVES DE NOTIFICAÇÃO
+As chaves VAPID permitem que o servidor envie notificações push.
+1. Em um computador com Node.js, abra um terminal dentro desta pasta.
+2. Execute: npm install
+3. Execute: npx web-push generate-vapid-keys --json
+4. Guarde as duas chaves geradas em local seguro. Não publique a chave privada nem a envie por mensagem.
+
+ETAPA 3 — CONFIGURAR VARIÁVEIS NO NETLIFY
+No painel Netlify, abra Site configuration (ou Environment variables) e adicione:
+- SUPABASE_URL = https://xkjjmqqdlfgwvnayvzhn.supabase.co
+- SUPABASE_SECRET_KEY = chave Secret do projeto Supabase (ou chave service_role antiga), somente no ambiente do Netlify; nunca no HTML
+- VAPID_PUBLIC_KEY = chave pública gerada no passo 2
+- VAPID_PRIVATE_KEY = chave privada gerada no passo 2
+- VAPID_SUBJECT = mailto:SEU-EMAIL-DE-ADMINISTRADOR
+Depois de salvar as variáveis, faça um novo deploy para as funções receberem os valores.
+
+ATENÇÃO: a chave SUPABASE_SERVICE_ROLE_KEY é altamente privilegiada. Não a coloque no index.html, em arquivos públicos ou em mensagens. Ela deve existir somente nas variáveis protegidas do Netlify.
+
+ETAPA 4 — PUBLICAR
+1. Faça uma cópia de segurança do site atualmente publicado.
+2. Publique o conteúdo desta pasta no mesmo site Netlify que já atende o endereço da programação. A pasta inclui netlify.toml, package.json e netlify/functions.
+3. Aguarde o deploy terminar e confira no painel Netlify se as funções push-config, subscribe-push e send-reminders foram publicadas.
+4. O agendamento verifica as designações de duas datas futuras a cada hora. Quando encontra uma designação faltando exatamente dois dias, envia o lembrete uma vez; novas tentativas na mesma data não duplicam o aviso. A função agendada só executa automaticamente depois que o deploy de produção estiver publicado; no painel do Netlify também é possível usar “Run now” para um teste manual.
+
+ETAPA 5 — USAR
+1. Entre no aplicativo com o mesmo e-mail e senha administrativos.
+2. Cadastre cada participante como uma designação. Use uma linha para cada pessoa e função.
+3. Peça aos participantes para abrir o aplicativo, digitar o nome exatamente como cadastrado e tocar em Ativar notificações.
+4. Faça um teste com uma designação marcada para daqui a dois dias.
+
+LIMITES DESTA ENTREGA
+- A programação antiga em HTML continua sendo exibida sem ser apagada. Os novos registros feitos no painel são administrados em uma tabela separada, que alimenta a lista pública e os lembretes. As designações antigas não são convertidas automaticamente para a tabela nova; cadastre nela as designações para as quais deseja lembretes.
+- O login atual continua baseado na tabela administradores. A função de convite de novos administradores foi retirada da interface.
+- Esta pasta ainda não foi publicada nem conectada remotamente ao Supabase/Netlify por esta preparação. A configuração do SQL e das variáveis acima é necessária para ativar cadastros e notificações.
+- O modo offline permite abrir a página em cache, mas sincronização, administração e notificações dependem de conexão e dos serviços online.

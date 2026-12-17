@@ -4,6 +4,15 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="theme-color" content="#173d60"/>
+<meta name="description" content="Consulte a programação mensal da congregação, escalas, discursos e eventos especiais."/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Programação"/>
+<link rel="manifest" href="./manifest.webmanifest"/>
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"/>
+<link rel="apple-touch-icon" href="./icons/icon-192.png"/>
 <title>Programação mensal</title>
 <style>
 :root{--ink:#172033;--muted:#64748b;--line:#e2e8f0;--paper:#fff;--bg:#f3f6fb;--accent:#244b70;--soft:#eaf1f7}
@@ -127,6 +136,10 @@ td:not(:first-child){color:var(--pessoa-ink)}
  td:first-child,.evento time,.vm-tema,.vm-participantes,.vm-funcao{ -webkit-print-color-adjust:exact;print-color-adjust:exact}
  td:not(:first-child){color:#9a4b16!important}
 }
+
+#install-app{background:#245d43;border-color:#245d43}
+#install-app[hidden]{display:none!important}
+@media print{#install-app{display:none!important}}
 </style>
 
 <style id="correcao-visual-final">
@@ -265,35 +278,49 @@ td:first-child {
 }
 </style>
 
+<style id="gestao-designacoes-style">
+#admin-tools[hidden],#admin-tools [hidden]{display:none!important}
+#admin-tools{max-width:1050px;margin:14px auto;padding:16px;background:#fff;border:1px solid #dbe3ed;border-radius:14px;box-shadow:0 3px 12px #2432470a}
+.admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:650;color:#315477}
+.admin-field input,.admin-field select,.admin-field textarea{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font:inherit;font-weight:400;color:#172033;background:white}
+.admin-field textarea{min-height:68px;resize:vertical}
+.admin-wide{grid-column:1/-1}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.admin-secondary{background:#fff!important;color:#244b70!important;border:1px solid #b8c7d7!important}
+.admin-danger{background:#9f3434!important;border-color:#9f3434!important}
+#admin-designations-list{display:grid;gap:8px;margin-top:12px}
+.admin-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px;border:1px solid #e2e8f0;border-radius:10px;background:#fbfcfe}
+.admin-item-main{min-width:0}.admin-item-main strong{display:block;color:#244b70}.admin-item-main span{display:block;color:#64748b;font-size:13px;overflow-wrap:anywhere}
+#public-designations,#notification-box{max-width:1050px;margin:0 auto 16px;padding:16px;background:#fff;border:1px solid #e2e7ef;border-radius:14px;box-shadow:0 3px 12px #2432470a}
+#public-designations h2,#notification-box h2{font-size:18px;margin:0 0 8px;color:#244b70}
+.public-assignment{display:grid;grid-template-columns:100px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #edf0f4}
+.public-assignment:last-child{border-bottom:0}.public-date{font-weight:750;color:#267443}.public-assignment strong{display:block;color:#9a4b16}.public-assignment small{color:#64748b}
+#notification-box p{margin:4px 0 12px;color:#64748b;font-size:13px}
+.notification-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.notification-controls input{flex:1;min-width:190px}
+#notification-status{display:block;margin-top:8px;color:#475569;font-size:13px}
+@media(max-width:600px){.admin-form-grid{grid-template-columns:1fr}.admin-wide{grid-column:auto}.admin-item{align-items:flex-start;flex-direction:column}.public-assignment{grid-template-columns:82px 1fr}}
+@media print{#admin-panel,#admin-tools,#notification-box{display:none!important}}
+</style>
 </head>
 <body>
 
 <section id="admin-panel" aria-label="Administração" style="background:#eaf1f7;border-bottom:1px solid #cbd5e1;padding:12px 16px;font:14px system-ui,sans-serif">
  <div style="max-width:1050px;margin:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
   <strong style="color:#244b70">Área do administrador</strong>
-  <input id="admin-email" type="email" autocomplete="username" placeholder="E-mail do administrador" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px">
-  <input id="admin-password" type="password" autocomplete="current-password" placeholder="Senha" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px">
+  <input id="admin-email" type="email" autocomplete="username" placeholder="E-mail do administrador" aria-label="E-mail do administrador">
+  <input id="admin-password" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha do administrador">
   <button id="admin-login" type="button">Entrar</button>
-  <button id="admin-edit" type="button" hidden>Editar programação</button>
-  <button id="admin-save" type="button" hidden>Salvar alterações</button>
-  <button id="admin-cancel" type="button" hidden>Cancelar edição</button>
-  <button id="admin-logout" type="button" hidden>Sair</button>
-  <div id="admin-invite-area" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex-basis:100%;padding-top:6px">
-   <label for="invite-email" style="font-weight:600;color:#244b70">Convidar administrador:</label>
-   <input id="invite-email" type="email" autocomplete="off" placeholder="E-mail da pessoa" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;min-width:220px">
-   <button id="admin-invite" type="button">Enviar convite</button>
-  </div>
-  <span id="admin-status" role="status" style="color:#334155;flex-basis:100%">Visualização pública. A edição é restrita aos administradores autorizados.</span>
+  <button id="admin-logout" type="button" hidden class="admin-secondary">Sair</button>
+  <span id="admin-status" role="status" style="color:#334155;flex-basis:100%">Consulta pública. A administração é restrita ao administrador autorizado.</span>
  </div>
 </section>
 <style>
 #admin-panel button{padding:9px 13px;border:0;border-radius:8px;background:#244b70;color:white;cursor:pointer}
 #admin-panel button[hidden]{display:none}
-#admin-panel button#admin-save,#admin-panel button#admin-edit{background:#245d43}
-#admin-panel button#admin-cancel,#admin-panel button#admin-logout{background:white;color:#172033;border:1px solid #94a3b8}
-#admin-invite-area[hidden]{display:none!important}
-#admin-invite-area input{max-width:100%}
-#program-content[contenteditable="true"]{outline:2px dashed #245d43;outline-offset:5px;cursor:text}
+#admin-panel input{min-height:40px;max-width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
+#admin-panel button.admin-secondary{background:white;color:#172033;border:1px solid #94a3b8}
 @media print{#admin-panel{display:none!important}}
 </style>
 <div id="program-content">
@@ -321,6 +348,7 @@ td:first-child {
 </select></label>
 <input aria-label="Pesquisar programação" id="search" placeholder="Pesquisar nome ou departamento..." type="search"/>
 <button onclick="window.print()">Imprimir programação</button>
+  <button id="install-app" type="button" hidden>Instalar aplicativo</button>
 </div>
 <nav aria-label="Atalhos para programações" class="quick-nav">
 <strong>Ir direto para:</strong>
@@ -520,13 +548,52 @@ td:first-child {
  if (search) search.addEventListener('input', () => applySearch(search.value));
 })();
 </script>
+<section id="public-designations" aria-labelledby="public-designations-title">
+ <h2 id="public-designations-title">Próximas designações cadastradas</h2>
+ <div id="public-designations-list"><p class="empty">Carregando designações...</p></div>
+</section>
+<section id="notification-box" aria-labelledby="notification-title">
+ <h2 id="notification-title">Receber lembretes no celular</h2>
+ <p>Ative as notificações e informe seu nome exatamente como aparece na designação. O aplicativo associa o celular automaticamente. Os lembretes são enviados dois dias antes.</p>
+ <div class="notification-controls">
+  <input id="notification-name" type="text" list="participant-options" autocomplete="name" placeholder="Seu nome conforme a escala" aria-label="Seu nome conforme a escala"><datalist id="participant-options"></datalist>
+  <button id="enable-notifications" type="button">Ativar notificações</button>
+ </div>
+ <span id="notification-status" role="status">A ativação depende da permissão do navegador e de conexão com a internet.</span>
+</section>
+<section id="admin-tools" hidden aria-labelledby="admin-tools-title">
+ <h2 id="admin-tools-title" style="margin:0 0 6px;color:#244b70">Gerenciar designações</h2>
+ <p class="note">Cadastre uma linha para cada participante. Os participantes verão esta lista e receberão lembretes dois dias antes, depois de ativarem as notificações.</p>
+ <form id="designation-form">
+  <input id="designation-id" type="hidden">
+  <div class="admin-form-grid">
+   <label class="admin-field">Data da designação<input id="designation-date" type="date" required></label>
+   <label class="admin-field">Departamento / programação<select id="designation-category" required>
+    <option value="">Selecione</option><option>Reunião de quarta-feira</option><option>Reunião de domingo</option><option>Discurso público</option><option>Ministério ao sábado</option><option>Testemunho público</option><option>Leitura de A Sentinela</option><option>Limpeza</option><option>Saída de campo</option><option>Outro</option>
+   </select></label>
+   <label class="admin-field">Função / designação<input id="designation-role" type="text" placeholder="Ex.: Indicador de entrada, leitor, dirigente..." required></label>
+   <label class="admin-field">Nome do participante<input id="designation-participant" type="text" placeholder="Nome como será exibido" required></label>
+   <label class="admin-field admin-wide">Observações (opcional)<textarea id="designation-details" placeholder="Horário, local ou outras orientações"></textarea></label>
+  </div>
+  <div class="admin-actions">
+   <button id="designation-submit" type="submit">Salvar designação</button>
+   <button id="designation-cancel" type="button" class="admin-secondary" hidden>Cancelar edição</button>
+  </div>
+ </form>
+ <h3 style="margin:20px 0 8px;color:#244b70">Designações cadastradas</h3>
+ <div id="admin-designations-list"><p class="empty">Carregando...</p></div>
+</section>
+
 <script type="module">
 const PROJECT_URL = "https://xkjjmqqdlfgwvnayvzhn.supabase.co";
 const PUBLIC_KEY = "sb_publishable_i9OgwL5tEGDVRMWjKIrwbA_EUAD82Se";
 const el = id => document.getElementById(id);
 const content = el("program-content");
 const say = message => { el("admin-status").textContent = message; };
-let client = null, authorized = false, editing = false, originalHTML = "";
+let client = null, authorized = false, assignments = [];
+const escapeText = value => String(value ?? '');
+const niceDate = value => { const [y,m,d] = String(value).slice(0,10).split('-'); return `${d}/${m}/${y}`; };
+const normalizeName = value => String(value||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
 
 function applyScheduleColorClasses(){
  const rules = [
@@ -543,16 +610,9 @@ function applyScheduleColorClasses(){
   section.classList.remove(...rules.map(([, className]) => className));
   const heading = section.querySelector(':scope > h3');
   if(!heading) return;
-  const title = heading.textContent.trim();
-  const match = rules.find(([pattern]) => pattern.test(title));
+  const match = rules.find(([pattern]) => pattern.test(heading.textContent.trim()));
   if(match) section.classList.add(match[1]);
  });
-}
-
-applyScheduleColorClasses();
-
-function reconnectControls(){
- applyScheduleColorClasses();
 }
 
 try {
@@ -563,86 +623,113 @@ try {
 async function loadShared(){
  if(!client) return;
  const {data, error} = await client.from('programacao').select('id,dados').order('id',{ascending:true}).limit(1).maybeSingle();
- if(error){ say('A versão local está visível, mas a sincronização falhou. Verifique a configuração do banco.'); return; }
- if(data && data.dados && typeof data.dados.html === 'string' && data.dados.html){
+ if(error){ say('A programação está visível, mas a sincronização do conteúdo falhou.'); return; }
+ if(data?.dados && typeof data.dados.html === 'string' && data.dados.html){
   content.innerHTML = data.dados.html;
-  reconnectControls();
-  say('Programação compartilhada carregada.');
- } else say('A programação ainda não foi publicada no banco. O administrador deve entrar e salvar a versão inicial.');
+  applyScheduleColorClasses();
+ }
 }
 
-el('admin-login').addEventListener('click', async () => {
- if(!client) return say('Conexão indisponível.');
- const email = el('admin-email').value.trim(), password = el('admin-password').value;
- if(!email || !password) return say('Informe o e-mail e a senha.');
- el('admin-login').disabled = true; say('Verificando acesso...');
- const {data, error} = await client.auth.signInWithPassword({email,password});
- el('admin-login').disabled = false;
- if(error) return say('Não foi possível entrar. Confira o e-mail e a senha.');
- const {data: row, error: checkError} = await client.from('administradores').select('usuario_id').eq('usuario_id',data.user.id).maybeSingle();
- if(checkError || !row){ await client.auth.signOut(); return say('Este usuário não está autorizado como administrador.'); }
- authorized = true;
- el('admin-login').hidden = el('admin-email').hidden = el('admin-password').hidden = true;
- el('admin-edit').hidden = el('admin-logout').hidden = false;
- el('admin-invite-area').hidden = false;
- say('Acesso autorizado. Você pode editar a programação e convidar outros administradores.');
+function assignmentCard(item, admin=false){
+ const wrap=document.createElement('div'); wrap.className=admin?'admin-item':'public-assignment';
+ const main=document.createElement('div'); main.className=admin?'admin-item-main':'';
+ if(!admin){const date=document.createElement('div');date.className='public-date';date.textContent=niceDate(item.data);wrap.append(date);}
+ const title=document.createElement('strong'); title.textContent=item.participante;
+ const line=document.createElement(admin?'span':'div'); line.textContent=admin?`${niceDate(item.data)} · ${item.categoria} · ${item.funcao}`:`${item.categoria} · ${item.funcao}`;
+ main.append(title,line);
+ if(item.detalhes){const details=document.createElement(admin?'span':'small');details.textContent=item.detalhes;main.append(details);}
+ if(admin){const actions=document.createElement('div');actions.className='admin-actions';
+  const edit=document.createElement('button');edit.type='button';edit.className='admin-secondary';edit.textContent='Alterar';edit.addEventListener('click',()=>editAssignment(item));
+  const del=document.createElement('button');del.type='button';del.className='admin-danger';del.textContent='Excluir';del.addEventListener('click',()=>deleteAssignment(item));
+  actions.append(edit,del);wrap.append(main,actions);
+ } else wrap.append(main);
+ return wrap;
+}
+
+function renderAssignments(){
+ const publicList=el('public-designations-list'); publicList.replaceChildren();
+ const upcoming=assignments.filter(item=>item.data>=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'}));
+ if(!upcoming.length){const p=document.createElement('p');p.className='empty';p.textContent='Ainda não há designações futuras cadastradas nesta área.';publicList.append(p);}
+ else upcoming.forEach(item=>publicList.append(assignmentCard(item,false)));
+ const adminList=el('admin-designations-list'); adminList.replaceChildren();
+ if(!assignments.length){const p=document.createElement('p');p.className='empty';p.textContent='Nenhuma designação cadastrada.';adminList.append(p);}
+ else assignments.forEach(item=>adminList.append(assignmentCard(item,true)));
+}
+
+async function loadAssignments(){
+ if(!client)return;
+ const {data,error}=await client.from('designacoes').select('id,data,categoria,funcao,participante,detalhes').order('data',{ascending:true}).order('participante',{ascending:true});
+ if(error){el('public-designations-list').textContent='A área de designações será ativada após a configuração inicial do banco de dados.'; if(authorized)el('admin-designations-list').textContent='Configure a tabela designacoes no Supabase usando o arquivo supabase/configuracao.sql.';return;}
+ assignments=data||[];renderAssignments();
+ const options=el('participant-options');options.replaceChildren();
+ const seen=new Set();for(const item of assignments){const key=normalizeName(item.participante);if(!key||seen.has(key))continue;seen.add(key);const option=document.createElement('option');option.value=item.participante;options.append(option);}
+}
+
+function clearForm(){el('designation-form').reset();el('designation-id').value='';el('designation-submit').textContent='Salvar designação';el('designation-cancel').hidden=true;}
+function editAssignment(item){
+ el('designation-id').value=item.id;el('designation-date').value=item.data;el('designation-category').value=item.categoria;el('designation-role').value=item.funcao;el('designation-participant').value=item.participante;el('designation-details').value=item.detalhes||'';el('designation-submit').textContent='Salvar alterações';el('designation-cancel').hidden=false;el('designation-form').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function deleteAssignment(item){
+ if(!authorized||!client)return;
+ if(!confirm(`Excluir a designação de ${item.participante} em ${niceDate(item.data)}?`))return;
+ const {error}=await client.from('designacoes').delete().eq('id',item.id);
+ if(error){say('Não foi possível excluir. Confira a conexão e as permissões do banco.');return;}
+ say('Designação excluída.');await loadAssignments();
+}
+
+el('designation-form').addEventListener('submit',async event=>{
+ event.preventDefault();if(!authorized||!client)return;
+ const id=el('designation-id').value;
+ const payload={data:el('designation-date').value,categoria:el('designation-category').value,funcao:el('designation-role').value.trim(),participante:el('designation-participant').value.trim(),detalhes:el('designation-details').value.trim()||null};
+ if(!payload.data||!payload.categoria||!payload.funcao||!payload.participante)return;
+ el('designation-submit').disabled=true;
+ const result=id?await client.from('designacoes').update(payload).eq('id',id):await client.from('designacoes').insert(payload);
+ el('designation-submit').disabled=false;
+ if(result.error){say('Não foi possível salvar a designação. Confira a configuração e as permissões do Supabase.');return;}
+ clearForm();say(id?'Designação atualizada.':'Designação cadastrada.');await loadAssignments();
+});
+el('designation-cancel').addEventListener('click',clearForm);
+
+el('admin-login').addEventListener('click',async()=>{
+ if(!client)return say('Conexão indisponível.');
+ const email=el('admin-email').value.trim(),password=el('admin-password').value;
+ if(!email||!password)return say('Informe o e-mail e a senha.');
+ el('admin-login').disabled=true;say('Verificando acesso...');
+ const {data,error}=await client.auth.signInWithPassword({email,password});el('admin-login').disabled=false;
+ if(error)return say('Não foi possível entrar. Confira o e-mail e a senha.');
+ const {data:row,error:checkError}=await client.from('administradores').select('usuario_id').eq('usuario_id',data.user.id).maybeSingle();
+ if(checkError||!row){await client.auth.signOut();return say('Este usuário não está autorizado como administrador.');}
+ authorized=true;el('admin-email').hidden=el('admin-password').hidden=el('admin-login').hidden=true;el('admin-logout').hidden=false;el('admin-tools').hidden=false;say('Acesso autorizado. Você pode cadastrar, alterar e excluir designações.');await loadAssignments();
 });
 
-el('admin-edit').addEventListener('click', () => {
- if(!authorized) return;
- originalHTML = content.innerHTML; editing = true; content.contentEditable = 'true';
- el('admin-edit').hidden = true; el('admin-save').hidden = el('admin-cancel').hidden = false;
- say('Modo de edição ativado. Altere os textos e clique em Salvar alterações.');
+el('admin-logout').addEventListener('click',async()=>{
+ if(client)await client.auth.signOut();authorized=false;el('admin-tools').hidden=true;el('admin-email').hidden=el('admin-password').hidden=el('admin-login').hidden=false;el('admin-logout').hidden=true;clearForm();say('Você saiu da área administrativa.');
 });
 
-el('admin-cancel').addEventListener('click', () => {
- content.innerHTML = originalHTML; content.contentEditable = 'false'; editing = false; reconnectControls();
- el('admin-save').hidden = el('admin-cancel').hidden = true; el('admin-edit').hidden = false; say('Edição cancelada.');
-});
+// Web Push: o cadastro do aparelho é automático após a permissão e a identificação pelo nome da escala.
+function base64ToBytes(base64){const padding='='.repeat((4-base64.length%4)%4);const raw=atob((base64+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...raw].map(ch=>ch.charCodeAt(0)));}
+async function enableNotifications(){
+ const status=el('notification-status');
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){status.textContent='Este navegador não oferece suporte a notificações push. Use o Chrome atualizado no Android.';return;}
+ const participant=el('notification-name').value.trim();if(!participant){status.textContent='Digite seu nome como aparece na programação.';el('notification-name').focus();return;}
+ if(!assignments.some(item=>normalizeName(item.participante)===normalizeName(participant))){status.textContent='Esse nome ainda não aparece nas designações cadastradas. Escolha um nome da lista ou peça ao administrador para cadastrá-lo.';el('notification-name').focus();return;}
+ try{
+  const permission=await Notification.requestPermission();if(permission!=='granted'){status.textContent='A permissão não foi concedida. Ative as notificações nas configurações do navegador para receber lembretes.';return;}
+  status.textContent='Ativando notificações...';
+  const configResponse=await fetch('/.netlify/functions/push-config');if(!configResponse.ok)throw new Error('Configuração de notificações indisponível.');
+  const config=await configResponse.json();if(!config.publicKey)throw new Error('Chave pública de notificações não configurada no Netlify.');
+  const registration=await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64ToBytes(config.publicKey)});
+  const response=await fetch('/.netlify/functions/subscribe-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({participant,subscription:subscription.toJSON()})});
+  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Não foi possível registrar a notificação.');
+  status.textContent=`Notificações ativadas para ${participant}. Este aparelho receberá os lembretes dessa pessoa.`;
+ }catch(error){status.textContent=error.message||'Falha ao ativar notificações. Verifique a internet e tente novamente.';}
+}
+el('enable-notifications').addEventListener('click',enableNotifications);
 
-el('admin-save').addEventListener('click', async () => {
- if(!authorized || !editing || !client) return;
- el('admin-save').disabled = true; say('Salvando programação...');
- const {data: existing, error: lookupError} = await client.from('programacao').select('id').order('id',{ascending:true}).limit(1).maybeSingle();
- if(lookupError){ el('admin-save').disabled = false; return say('Não foi possível consultar a programação no banco.'); }
- const payload = {dados:{html:content.innerHTML}, atualizado_em:new Date().toISOString()};
- const result = existing ? await client.from('programacao').update(payload).eq('id',existing.id) : await client.from('programacao').insert(payload);
- el('admin-save').disabled = false;
- if(result.error) return say('Falha ao salvar. Verifique as políticas de acesso do Supabase.');
- content.contentEditable = 'false'; editing = false; reconnectControls();
- el('admin-save').hidden = el('admin-cancel').hidden = true; el('admin-edit').hidden = false;
- say('Programação salva e publicada para os visitantes.');
-});
-
-el('admin-invite').addEventListener('click', async () => {
- if(!authorized || !client) return say('Entre como administrador antes de enviar convites.');
- const email = el('invite-email').value.trim();
- if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('Informe um endereço de e-mail válido.');
- const {data:{session}} = await client.auth.getSession();
- if(!session) return say('Sua sessão expirou. Entre novamente.');
- el('admin-invite').disabled = true; say('Enviando convite...');
- try {
-  const response = await fetch('/.netlify/functions/invite-admin', {
-   method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.access_token}`},
-   body:JSON.stringify({email})
-  });
-  const result = await response.json().catch(() => ({}));
-  if(!response.ok) throw new Error(result.error || 'Não foi possível enviar o convite.');
-  el('invite-email').value = '';
-  say(result.message || 'Convite enviado. A pessoa deve abrir o e-mail e concluir o cadastro.');
- } catch(error) { say(error.message || 'Falha ao enviar o convite.'); }
- finally { el('admin-invite').disabled = false; }
-});
-
-el('admin-logout').addEventListener('click', async () => {
- if(editing) content.innerHTML = originalHTML;
- content.contentEditable = 'false'; await client.auth.signOut(); authorized = editing = false; reconnectControls();
- el('admin-login').hidden = el('admin-email').hidden = el('admin-password').hidden = false;
- el('admin-invite-area').hidden = true; el('invite-email').value = '';
- el('admin-edit').hidden = el('admin-save').hidden = el('admin-cancel').hidden = el('admin-logout').hidden = true;
- say('Você saiu da área administrativa.');
-});
 await loadShared();
+await loadAssignments();
 window.dispatchEvent(new Event('programacao-carregada'));
 </script>
 <script>
@@ -743,5 +830,40 @@ const st=document.createElement("style");st.textContent=".month .section td:firs
 })();
 });
 </script>
+
+<script>
+(() => {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+        .catch(error => console.warn('Não foi possível ativar o modo aplicativo:', error));
+    });
+  }
+
+  let deferredInstallPrompt = null;
+  const installButton = document.getElementById('install-app');
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installButton) installButton.hidden = false;
+  });
+
+  if (installButton) {
+    installButton.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installButton.hidden = true;
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (installButton) installButton.hidden = true;
+  });
+})();
+</script>
+
 </body>
 </html>

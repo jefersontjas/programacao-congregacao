@@ -580,9 +580,51 @@ td:first-child {
    <button id="designation-cancel" type="button" class="admin-secondary" hidden>Cancelar edição</button>
   </div>
  </form>
- <h3 style="margin:20px 0 8px;color:#244b70">Designações cadastradas</h3>
- <div id="admin-designations-list"><p class="empty">Carregando...</p></div>
+ 
+<h3 style="margin:20px 0 8px;color:#244b70">Designações cadastradas</h3>
+<div id="admin-designations-list"><p class="empty">Carregando...</p></div>
+
+<hr style="margin:24px 0;border:0;border-top:1px solid #dbe3ed">
+
+<h2 style="color:#244b70">Gerenciar contatos privados</h2>
+<p class="note">Área exclusiva dos administradores. Os telefones não aparecem na página pública.</p>
+
+<form id="contact-form">
+  <input id="contact-id" type="hidden">
+  <div class="admin-form-grid">
+    <label class="admin-field">
+      Nome
+      <input id="contact-name" type="text" required placeholder="Nome do contato">
+    </label>
+    <label class="admin-field">
+      Telefone
+      <input id="contact-phone" type="tel" required placeholder="Telefone com DDD">
+    </label>
+    <label class="admin-field admin-wide">
+      Observação
+      <textarea id="contact-notes" placeholder="Observações opcionais"></textarea>
+    </label>
+   <label class="admin-field">
+  Nome na programação
+  <input id="contact-designation" type="text" placeholder="Nome como aparece na escala">
+</label>
+  </div>
+  <div class="admin-actions">
+    <button id="contact-submit" type="submit">Salvar contato</button>
+    <button id="contact-cancel" type="button" class="admin-secondary" hidden>Cancelar edição</button>
+  </div>
+</form>
+
+<label class="admin-field" style="margin-top:16px">
+  Pesquisar contato
+  <input id="contact-search" type="search" placeholder="Digite um nome">
+</label>
+
+<div id="admin-contacts-list">
+  <p class="empty">Os contatos serão carregados após o acesso administrativo.</p>
+</div>
 </section>
+
 
 <script type="module">
 const PROJECT_URL = "https://xkjjmqqdlfgwvnayvzhn.supabase.co";
@@ -688,7 +730,157 @@ el('designation-form').addEventListener('submit',async event=>{
  if(result.error){say('Não foi possível salvar a designação. Confira a configuração e as permissões do Supabase.');return;}
  clearForm();say(id?'Designação atualizada.':'Designação cadastrada.');await loadAssignments();
 });
-el('designation-cancel').addEventListener('click',clearForm);
+
+// Gerenciamento privado de contatos
+let contacts = [];
+
+function clearContactForm(){
+  el('contact-form').reset();
+  el('contact-id').value = '';
+  el('contact-submit').textContent = 'Salvar contato';
+  el('contact-cancel').hidden = true;
+}
+
+function renderContacts(){
+  const list = el('admin-contacts-list');
+  list.replaceChildren();
+
+  const search = normalizeName(el('contact-search').value);
+  const filtered = contacts.filter(item =>
+    normalizeName(item.nome).includes(search)
+  );
+
+  if(!filtered.length){
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'Nenhum contato encontrado.';
+    list.append(p);
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'admin-item';
+
+    const main = document.createElement('div');
+    main.className = 'admin-item-main';
+
+    const name = document.createElement('strong');
+    name.textContent = item.nome;
+
+    const phone = document.createElement('span');
+    phone.textContent = item.telefone;
+   const designation = document.createElement('span');
+designation.textContent = 'Nome na programação: ' + (item.nome_designacao || 'Não informado');
+
+
+   main.append(name, phone, designation);
+
+    if(item.observacao){
+      const note = document.createElement('span');
+      note.textContent = item.observacao;
+      main.append(note);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'admin-actions';
+
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'admin-secondary';
+    edit.textContent = 'Alterar';
+    edit.addEventListener('click', () => {
+      el('contact-id').value = item.id;
+      el('contact-name').value = item.nome;
+      el('contact-phone').value = item.telefone;
+     el('contact-designation').value = item.nome_designacao || '';
+      el('contact-notes').value = item.observacao || '';
+      el('contact-submit').textContent = 'Salvar alterações';
+      el('contact-cancel').hidden = false;
+      el('contact-form').scrollIntoView({behavior:'smooth'});
+    });
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'admin-danger';
+    del.textContent = 'Excluir';
+    del.addEventListener('click', async () => {
+      if(!authorized) return;
+      if(!confirm(`Excluir o contato ${item.nome}?`)) return;
+
+      const {error} = await client
+        .from('contatos')
+        .delete()
+        .eq('id', item.id);
+
+      if(error){
+        say('Não foi possível excluir o contato.');
+        return;
+      }
+
+      say('Contato excluído.');
+      await loadContacts();
+    });
+
+    actions.append(edit, del);
+    card.append(main, actions);
+    list.append(card);
+  });
+}
+
+async function loadContacts(){
+  if(!authorized || !client) return;
+
+  const {data, error} = await client
+    .from('contatos')
+   .select('id,nome,telefone,nome_designacao,observacao')
+    .order('nome', {ascending:true});
+
+  if(error){
+    say('Não foi possível carregar os contatos. Confira as permissões.');
+    return;
+  }
+
+  contacts = data || [];
+  renderContacts();
+}
+
+el('contact-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if(!authorized || !client) return;
+
+  const id = el('contact-id').value;
+  const payload = {
+  nome: el('contact-name').value.trim(),
+  telefone: el('contact-phone').value.trim(),
+  nome_designacao: el('contact-designation').value.trim() || null,
+  observacao: el('contact-notes').value.trim() || null
+};
+  
+
+  if(!payload.nome || !payload.telefone) return;
+
+  el('contact-submit').disabled = true;
+
+  const result = id
+    ? await client.from('contatos').update(payload).eq('id', id)
+    : await client.from('contatos').insert(payload);
+
+  el('contact-submit').disabled = false;
+
+  if(result.error){
+    say('Não foi possível salvar o contato.');
+    return;
+  }
+
+  clearContactForm();
+  say(id ? 'Contato atualizado.' : 'Contato cadastrado.');
+  await loadContacts();
+});
+
+el('contact-cancel').addEventListener('click', clearContactForm);
+el('contact-search').addEventListener('input', renderContacts);
+
 
 el('admin-login').addEventListener('click',async()=>{
  if(!client)return say('Conexão indisponível.');
@@ -700,10 +892,17 @@ el('admin-login').addEventListener('click',async()=>{
  const {data:row,error:checkError}=await client.from('administradores').select('usuario_id').eq('usuario_id',data.user.id).maybeSingle();
  if(checkError||!row){await client.auth.signOut();return say('Este usuário não está autorizado como administrador.');}
  authorized=true;el('admin-email').hidden=el('admin-password').hidden=el('admin-login').hidden=true;el('admin-logout').hidden=false;el('admin-tools').hidden=false;say('Acesso autorizado. Você pode cadastrar, alterar e excluir designações.');await loadAssignments();
+ await loadContacts();
+ await loadContacts();
 });
 
 el('admin-logout').addEventListener('click',async()=>{
- if(client)await client.auth.signOut();authorized=false;el('admin-tools').hidden=true;el('admin-email').hidden=el('admin-password').hidden=el('admin-login').hidden=false;el('admin-logout').hidden=true;clearForm();say('Você saiu da área administrativa.');
+ if(client)await client.auth.signOut();
+authorized=false;
+contacts=[];
+el('admin-contacts-list').replaceChildren();
+clearContactForm();
+el('admin-tools').hidden=true;el('admin-email').hidden=el('admin-password').hidden=el('admin-login').hidden=false;el('admin-logout').hidden=true;clearForm();say('Você saiu da área administrativa.');
 });
 
 // Web Push: o cadastro do aparelho é automático após a permissão e a identificação pelo nome da escala.

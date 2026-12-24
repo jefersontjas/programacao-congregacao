@@ -1050,12 +1050,36 @@ const st=document.createElement("style");st.textContent=".month .section td:firs
 
 <script>
 (() => {
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./service-worker.js', { scope: './' })
-        .catch(error => console.warn('Não foi possível ativar o modo aplicativo:', error));
-    });
-  }
+ if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register(
+        './service-worker.js',
+        { scope: './' }
+      );
+
+      registration.addEventListener('updatefound', () => {
+        const worker = registration.installing;
+        if (!worker) return;
+
+        worker.addEventListener('statechange', () => {
+          if (
+            worker.state === 'installed' &&
+            navigator.serviceWorker.controller
+          ) {
+            if (confirm('Uma nova versão da programação está disponível. Deseja atualizar agora?')) {
+              window.location.reload();
+            }
+          }
+        });
+      });
+
+      registration.update();
+    } catch (error) {
+      console.warn('Não foi possível verificar atualizações:', error);
+    }
+  });
+}
 
   let deferredInstallPrompt = null;
   const installButton = document.getElementById('install-app');

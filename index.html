@@ -930,6 +930,24 @@ el('enable-notifications').addEventListener('click',enableNotifications);
 await loadShared();
 await loadAssignments();
 window.dispatchEvent(new Event('programacao-carregada'));
+ let sincronizacaoEmAndamento = false;
+
+window.addEventListener('online', async () => {
+  if (sincronizacaoEmAndamento) return;
+
+  sincronizacaoEmAndamento = true;
+
+  try {
+    await loadShared();
+    await loadAssignments();
+    window.dispatchEvent(new Event('programacao-carregada'));
+    console.log('Programação sincronizada.');
+  } catch (error) {
+    console.warn('Falha na sincronização:', error);
+  } finally {
+    sincronizacaoEmAndamento = false;
+  }
+});
 </script>
 <script>
 window.addEventListener('programacao-carregada', () => {

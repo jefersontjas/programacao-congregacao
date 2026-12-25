@@ -316,7 +316,21 @@ td:first-child {
   <span id="admin-status" role="status" style="color:#334155;flex-basis:100%">Consulta pública. A administração é restrita ao administrador autorizado.</span>
  </div>
 </section>
+<section id="program-editor-tools" hidden style="max-width:1050px;margin:12px auto;padding:12px;background:#fff;border:1px solid #dbe3ed;border-radius:12px">
+ <strong style="color:#244b70">Editar programação mensal</strong>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+  <button id="program-edit" type="button">Editar programação</button>
+  <button id="program-save" type="button" hidden>Salvar alterações</button>
+  <button id="program-cancel" type="button" hidden class="admin-secondary">Cancelar edição</button>
+ </div>
+ <p id="program-edit-help" class="note">A edição fica disponível somente para administradores autorizados.</p>
+</section>
 <style>
+#program-editor-tools button{padding:9px 13px;border:0;border-radius:8px;background:#244b70;color:white;cursor:pointer}
+#program-editor-tools button.admin-secondary{background:white;color:#244b70;border:1px solid #b8c7d7}
+#program-content[contenteditable="true"]{outline:2px dashed #3b82f6;outline-offset:4px}
+#program-editor-tools[hidden]{display:none!important}
+@media print{#program-editor-tools{display:none!important}}
 #admin-panel button{padding:9px 13px;border:0;border-radius:8px;background:#244b70;color:white;cursor:pointer}
 #admin-panel button[hidden]{display:none}
 #admin-panel input{min-height:40px;max-width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
@@ -635,7 +649,7 @@ const PUBLIC_KEY = "sb_publishable_i9OgwL5tEGDVRMWjKIrwbA_EUAD82Se";
 const el = id => document.getElementById(id);
 const content = el("program-content");
 const say = message => { el("admin-status").textContent = message; };
-let client = null, authorized = false, assignments = [];
+let client = null, authorized = false, assignments = [], programRowId = null, originalProgramHTML = null;
 const escapeText = value => String(value ?? '');
 const niceDate = value => { const [y,m,d] = String(value).slice(0,10).split('-'); return `${d}/${m}/${y}`; };
 const normalizeName = value => String(value||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
@@ -669,6 +683,7 @@ async function loadShared(){
  if(!client) return;
  const {data, error} = await client.from('programacao').select('id,dados').order('id',{ascending:true}).limit(1).maybeSingle();
  if(error){ say('A programação está visível, mas a sincronização do conteúdo falhou.'); return; }
+ programRowId = data?.id ?? null;
  if(data?.dados && typeof data.dados.html === 'string' && data.dados.html){
   content.innerHTML = data.dados.html;
   applyScheduleColorClasses();
@@ -885,6 +900,39 @@ el('contact-cancel').addEventListener('click', clearContactForm);
 el('contact-search').addEventListener('input', renderContacts);
 
 
+function setProgramEditMode(active){
+ content.contentEditable = active ? 'true' : 'false';
+ el('program-edit').hidden = active;
+ el('program-save').hidden = !active;
+ el('program-cancel').hidden = !active;
+ el('program-edit-help').textContent = active ? 'Faça as alterações diretamente nos textos e tabelas. Depois, toque em Salvar alterações.' : 'A edição fica disponível somente para administradores autorizados.';
+}
+el('program-edit').addEventListener('click',()=>{
+ if(!authorized) return;
+ originalProgramHTML = content.innerHTML;
+ setProgramEditMode(true);
+ say('Modo de edição ativado. Faça as alterações na programação.');
+});
+el('program-cancel').addEventListener('click',()=>{
+ if(!authorized) return;
+ if(originalProgramHTML !== null) content.innerHTML = originalProgramHTML;
+ applyScheduleColorClasses(); setProgramEditMode(false); originalProgramHTML=null;
+ say('Edição cancelada. Nenhuma alteração foi salva.');
+});
+el('program-save').addEventListener('click',async()=>{
+ if(!authorized || !client) return;
+ el('program-save').disabled=true; say('Salvando programação...');
+ const payload={html:content.innerHTML};
+ const result = programRowId
+  ? await client.from('programacao').update({dados:payload,atualizado_em:new Date().toISOString()}).eq('id',programRowId)
+  : await client.from('programacao').insert({dados:payload}).select('id').single();
+ el('program-save').disabled=false;
+ if(result.error){say('Não foi possível salvar. Verifique a conexão e as permissões da tabela programacao no Supabase.');return;}
+ if(!programRowId && result.data?.id) programRowId=result.data.id;
+ originalProgramHTML=null; setProgramEditMode(false); applyScheduleColorClasses();
+ say('Programação salva com sucesso e sincronizada para todos.');
+});
+
 el('admin-login').addEventListener('click',async()=>{
  if(!client)return say('Conexão indisponível.');
  const email=el('admin-email').value.trim(),password=el('admin-password').value;
@@ -894,7 +942,7 @@ el('admin-login').addEventListener('click',async()=>{
  if(error)return say('Não foi possível entrar. Confira o e-mail e a senha.');
  const {data:row,error:checkError}=await client.from('administradores').select('usuario_id').eq('usuario_id',data.user.id).maybeSingle();
  if(checkError||!row){await client.auth.signOut();return say('Este usuário não está autorizado como administrador.');}
- authorized=true;el('admin-email').hidden=el('admin-password').hidden=el('admin-login').hidden=true;el('admin-logout').hidden=false;el('admin-tools').hidden=false;say('Acesso autorizado. Você pode cadastrar, alterar e excluir designações.');await loadAssignments();
+ authorized=true;el('admin-email').hidden=el('admin-password').hidden=el('admin-login').hidden=true;el('admin-logout').hidden=false;el('admin-tools').hidden=false;el('program-editor-tools').hidden=false;say('Acesso autorizado. Você pode cadastrar, alterar e excluir designações.');await loadAssignments();
  await loadContacts();
  await loadContacts();
 });
@@ -905,7 +953,7 @@ authorized=false;
 contacts=[];
 el('admin-contacts-list').replaceChildren();
 clearContactForm();
-el('admin-tools').hidden=true;el('admin-email').hidden=el('admin-password').hidden=el('admin-login').hidden=false;el('admin-logout').hidden=true;clearForm();say('Você saiu da área administrativa.');
+el('admin-tools').hidden=true;el('program-editor-tools').hidden=true;setProgramEditMode(false);originalProgramHTML=null;el('admin-email').hidden=el('admin-password').hidden=el('admin-login').hidden=false;el('admin-logout').hidden=true;clearForm();say('Você saiu da área administrativa.');
 });
 
 // Web Push: o cadastro do aparelho é automático após a permissão e a identificação pelo nome da escala.
